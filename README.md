@@ -4,16 +4,24 @@ Portfolio of **Makary Yasser** (brand **MAKEND**). A dark, quiet frame in ink an
 
 Built with Next.js 16, GSAP and Framer Motion, and tuned to stay smooth on a mid-range phone.
 
+![Home on desktop, 1440×900](screenshots/desktop.png)
+
+| Home on a phone (iPhone 13) | Case study (Kōdo Coffee) |
+|---|---|
+| <img src="screenshots/mobile.png" alt="Home on an iPhone 13" width="320" /> | ![Kōdo Coffee case study hero](screenshots/case.png) |
+
 ## Selected work
 
-The four projects are **self-initiated concept sites** with fictional brands.
+**MCC** is real client work. The other five are **self-initiated concept sites** with fictional brands (INDEX is a portfolio template with a placeholder identity).
 
-| # | Project | What it is | Live | Source |
-|---|---|---|---|---|
-| 01 | Lumen Atelier | A slow, light-filled site for an architecture studio | [lumen-atelier-nu-nine.vercel.app](https://lumen-atelier-nu-nine.vercel.app) | [GitHub](https://github.com/makarydev19/lumen-atelier) |
-| 02 | Kōdo Coffee | A product story for a roastery that runs on a heartbeat | [kodo-coffee.vercel.app](https://kodo-coffee.vercel.app) | [GitHub](https://github.com/makarydev19/kodo-coffee) |
-| 03 | NOCTURNE | A loud, kinetic festival site that reacts to you | [nocturne-festival.vercel.app](https://nocturne-festival.vercel.app) | [GitHub](https://github.com/makarydev19/nocturne-festival) |
-| 04 | VANTA | A launch site for an electric hypercar, built entirely in SVG | [vanta-ev.vercel.app](https://vanta-ev.vercel.app) | [GitHub](https://github.com/makarydev19/vanta-ev) |
+| # | Project | Type | What it is | Live | Source |
+|---|---|---|---|---|---|
+| 01 | MCC | Client | The website of Modern Construction Company, with a project portfolio run from Sanity | [mcc-egy.com](https://mcc-egy.com/) | [GitHub](https://github.com/makarydev19/MCC) |
+| 02 | Lumen Atelier | Concept | A slow, light-filled site for an architecture studio | [lumen-atelier-nu-nine.vercel.app](https://lumen-atelier-nu-nine.vercel.app) | [GitHub](https://github.com/makarydev19/lumen-atelier) |
+| 03 | Kōdo Coffee | Concept | A product story for a roastery that runs on a heartbeat | [kodo-coffee.vercel.app](https://kodo-coffee.vercel.app) | [GitHub](https://github.com/makarydev19/kodo-coffee) |
+| 04 | NOCTURNE | Concept | A loud, kinetic festival site that reacts to you | [nocturne-festival.vercel.app](https://nocturne-festival.vercel.app) | [GitHub](https://github.com/makarydev19/nocturne-festival) |
+| 05 | VANTA | Concept | A launch site for an electric hypercar, built entirely in SVG | [vanta-ev.vercel.app](https://vanta-ev.vercel.app) | [GitHub](https://github.com/makarydev19/vanta-ev) |
+| 06 | INDEX | Concept | A typographic developer-portfolio template with curtain page transitions | [index-portfolio-theta.vercel.app](https://index-portfolio-theta.vercel.app) | [GitHub](https://github.com/makarydev19/index-portfolio) |
 
 Each project has a statically generated case study at `/work/<slug>`.
 
@@ -69,7 +77,7 @@ Set `NEXT_PUBLIC_SITE_URL` (for example `https://makend.dev`) in production so c
 
 ### Regenerating media
 
-The project screenshots come from the four concept repositories. The PNG sources are not committed.
+The concept-site screenshots come from their repositories (`<SCREENSHOTS_DIR>/0X-<slug>/screenshots/`). The PNG sources are not committed. The MCC captures are read straight from the v1 commit's `public/assets/mccWeb*.png` (pinned in the script) and padded to 16:10. There is no MCC phone capture, so MCC has no phone frame or "On mobile" section.
 
 ```bash
 SCREENSHOTS_DIR=/path/to/portfolio npm run media
@@ -84,7 +92,7 @@ All copy, links and images live in one typed file.
 - **`site.person`**: name, tagline, intro and portrait. `location` and `availability` are `null` by default, and the UI hides anything that is `null`. Setting `location` adds a "Based in" cell to the hero. Setting `availability` changes the contact label to "Open to projects & roles".
 - **`site.social.linkedin`**: `null` hides the LinkedIn link everywhere. Paste a URL to show it.
 - **`site.hero`, `about`, `work`, `toolkit`, `services`, `contact`**: section copy. The contact form posts to `contact.formEndpoint` (Formspree).
-- **`projects`**: one entry per case study, with summary, intro, challenge, approach, highlights (exactly four), stack, palette (used for the colour shift and the case hero band) and links. Media sizes are read from `blur.json`, so after adding a project, add its screenshots to the media script and run it again.
+- **`projects`**: one entry per case study, with type (`Concept project` or `Client project`), role, summary, intro, challenge, approach, highlights (exactly four) and their label, stack, palette (used for the colour shift and the case hero band) and links. `year`, `mobileNote` and `media.mobile` are optional; the UI hides them when missing. Media sizes are read from `blur.json`, so after adding a project, add its screenshots to the media script and run it again.
 
 Types live in `src/content/types.ts`. TypeScript flags anything missing.
 
@@ -103,6 +111,14 @@ Types live in `src/content/types.ts`. TypeScript flags anything missing.
 - The hero LCP is text and is never fully hidden. Images reserve their aspect ratio and use blur placeholders and correct `sizes`. Below-the-fold work images are lazy. The scroll-through captures are pre-optimised and served `unoptimized`.
 - The cursor loads with `next/dynamic` only on fine pointers. Motion uses `LazyMotion`.
 
+## QA (production build, Playwright + Chromium)
+
+- Checked at 1440×900, 1024×768, iPhone 13, Pixel 7, iPhone SE and iPhone 13 landscape on every route: no console errors or hydration warnings (also under `next dev`), no horizontal overflow, nothing left invisible after scrolling, CLS ≤ 0.004.
+- Mobile menu tap test: 10/10 on iPhone 13, Pixel 7 and iPhone SE, including taps during the preloader, during the header show animation, on case pages, after client navigation and back/forward. Case page → menu link lands on `/#work` with the header visible.
+- Reduced motion and JavaScript off: all content is visible on every route. Without JS the form posts natively to Formspree.
+- Contact form (Formspree mocked): field errors, success with focus on the confirmation, and error states for a 400 response and for offline.
+- CPU 4× throttle, continuous scroll: case pages hold 60 fps with no long tasks. The home page holds 58–59 fps, with one 50–70 ms task each time the Work colours switch between projects.
+
 ## Owner TODOs
 
 - **LinkedIn:** set `site.social.linkedin` in `src/content/site.ts`.
@@ -110,6 +126,8 @@ Types live in `src/content/types.ts`. TypeScript flags anything missing.
 - **Logo:** an SVG version of the MAKEND wordmark would be sharper than the trimmed PNG.
 - **Production URL:** set `NEXT_PUBLIC_SITE_URL`.
 - **Lighthouse:** record the measured scores on the deployed URL here.
+- **MCC:** confirm the year (it is `null`, so it is hidden) and that you are happy to show the source link for a client project. A phone screenshot (`mobile.png`) would add the phone frame and the "On mobile" section.
+- **INDEX:** its screenshots show the template's placeholder identity ("Your Name", "Lisbon", "Available Q1 2027"). The case study says it is a placeholder, but you may prefer screenshots with your own name.
 
 ---
 
