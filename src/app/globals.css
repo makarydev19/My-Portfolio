@@ -326,6 +326,9 @@
   /* ── Preloader shell (§5.1): only shown when the head script sets html.has-preloader ── */
   .preloader {
     display: none;
+    /* Decorative (aria-hidden, focus is not trapped): taps pass through to the page, so the menu
+       button never swallows a tap during the ≤1.3s preloader or its exit slide. */
+    pointer-events: none;
   }
   html.has-preloader .preloader {
     display: flex;

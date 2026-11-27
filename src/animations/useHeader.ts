@@ -52,10 +52,15 @@ export function useHeader(
     });
     header.setAttribute('data-solid', String(alwaysSolid || window.scrollY > 80));
 
+    // A route change lands with a programmatic jump (to the top, or to /#work from a case page).
+    // That jump is not the visitor scrolling down, so the header stays visible while it settles;
+    // otherwise they arrive with the bar, and the Menu button, hidden.
+    const settleUntil = performance.now() + 900;
     const dir = ScrollTrigger.create({
       start: 0,
       end: 'max',
       onUpdate: self => {
+        if (performance.now() < settleUntil) return show();
         if (locked || window.scrollY < 200 || header.contains(document.activeElement)) return show();
         if (self.direction === 1) hide();
         else show();

@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState, type ChangeEvent, type FocusEvent, type FormEvent } from 'react';
+import { useCallback, useRef, useState, type ChangeEvent, type FocusEvent, type FormEvent } from 'react';
 import { cn } from '@/lib/cn';
 import { bezier } from '@/lib/motion';
 
@@ -47,12 +47,14 @@ export function ContactForm({
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>('idle');
   const formRef = useRef<HTMLFormElement>(null);
-  const successRef = useRef<HTMLHeadingElement>(null);
   const reduced = useReducedMotion();
 
-  useEffect(() => {
-    if (status === 'success') successRef.current?.focus();
-  }, [status]);
+  // The success panel mounts only after the form's exit animation (AnimatePresence mode="wait"),
+  // so focus it when it actually attaches. An effect on `status` ran while the form was still
+  // exiting, found no heading, and focus fell back to <body> once the submit button unmounted.
+  const successRef = useCallback((node: HTMLHeadingElement | null) => {
+    node?.focus();
+  }, []);
 
   const onChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const name = e.target.name as Field;
