@@ -203,7 +203,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       <div ref={layerRef} aria-hidden='true' className='pointer-events-none fixed inset-0 z-[120] overflow-hidden'>
         <div
           ref={leftRef}
-          className='invisible absolute inset-y-0 left-0 w-1/2 bg-lilac'
+          className='invisible absolute inset-y-0 left-0 w-[calc(50%+1px)] bg-lilac'
           style={{ height: '100lvh' }}
         />
         <div
