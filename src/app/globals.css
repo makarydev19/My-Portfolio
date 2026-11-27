@@ -1,113 +1,465 @@
 @import 'tailwindcss';
+
+/* ───────────────────────── Tokens (DESIGN.md §2) ───────────────────────── */
+
 @theme {
-  --color-primary: #cbacf9;
-  --color-secondary: #3d3a50;
-  --color-accent: #f7f7f7;
-  --color-darkmode: #0c0c0c;
-  --color-lightmode: #f4f1ff;
-  --font-sans: 'Poppins', sans-serif;
-  --text-superbig: 4rem;
+  --color-ink: #0b0b0d;
+  --color-ink-2: #141418;
+  --color-line: #26262c;
+  --color-bone: #edeaf2;
+  --color-mute: #a19eab;
+  --color-lilac: #cbacf9;
+  --color-paper: #f4f1ff;
+  --color-paper-2: #e8e3f5;
+  --color-ink-mute: #5a5566;
+  --color-lilac-ink: #5b36b0;
+  --color-error: #ff6a5c;
+  --color-error-paper: #b3261e;
+
+  --breakpoint-xl: 90rem;
+
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-pill: 999px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-quart: cubic-bezier(0.5, 0, 0.75, 0);
+
+  --animate-scroll-cue: scroll-cue 1.6s ease-in-out infinite;
 }
 
-@font-face {
-  font-family: 'Poppins';
-  src: url('/fonts/Poppins/Poppins-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
+/* next/font exposes --font-archivo / --font-geist / --font-geist-mono on <html>. */
+@theme inline {
+  --font-display: var(--font-archivo), 'Arial Narrow', system-ui, sans-serif;
+  --font-body: var(--font-geist), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
 }
+
+/* Work section colour shift (§3.2.3 / §5.6A): registered so they interpolate. */
+@property --w-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0b0b0d;
+}
+@property --w-fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #edeaf2;
+}
+@property --w-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a19eab;
+}
+@property --w-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #cbacf9;
+}
+
+:root {
+  --dur-xs: 150ms;
+  --dur-s: 300ms;
+  --dur-m: 600ms;
+  --dur-l: 900ms;
+  --dur-xl: 1200ms;
+
+  --section-y: clamp(80px, 3rem + 7vw, 176px);
+
+  --cols: 4;
+  --gutter: 16px;
+  --margin: 20px;
+  --header-h: 60px;
+
+  color-scheme: dark;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --cols: 8;
+    --gutter: 20px;
+    --margin: 32px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --cols: 12;
+    --gutter: 24px;
+    --margin: 40px;
+    --header-h: 72px;
+  }
+}
+@media (min-width: 1440px) {
+  :root {
+    --margin: 48px;
+  }
+}
+
+/* ───────────────────────── Base ───────────────────────── */
 
 @layer base {
-  h1 {
-    font-size: var(--text-6xl);
-    font-weight: 900;
-  }
-  h2 {
-    font-size: var(--text-2xl);
-  }
-  .img {
-    @apply h-full w-full object-cover;
-  }
-}
-
-@layer utilities {
-  @keyframes orbit {
-    0% {
-      transform: rotate(calc(var(--angle) * 1deg))
-        translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
-    }
-    100% {
-      transform: rotate(calc(var(--angle) * 1deg + 360deg))
-        translateY(calc(var(--radius) * 1px))
-        rotate(calc((var(--angle) * -1deg) - 360deg));
-    }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--color-ink);
   }
 
-  .animate-orbit {
-    animation: orbit calc(var(--duration) * 1s) linear infinite;
+  body {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-lilac);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lilac);
+    outline-offset: 3px;
+  }
+  .on-paper :focus-visible {
+    outline-color: var(--color-lilac-ink);
+  }
+  #work :focus-visible {
+    outline-color: var(--w-accent);
+  }
+
+  [id] {
+    scroll-margin-top: var(--header-h);
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+
+  img {
+    max-width: 100%;
   }
 }
 
-:root {
-  --spotlight-gradient-first: radial-gradient(
-    68.54% 68.72% at 55.02% 31.46%,
-    hsla(210, 100%, 85%, 0.037) 0%,
-    hsla(223, 98%, 64%, 0.107) 50%,
-    hsla(235, 100%, 45%, 0) 80%
-  );
-  --spotlight-gradient-second: radial-gradient(
-    50% 50% at 50% 50%,
-    hsla(210, 100%, 85%, 0.142) 0%,
-    hsla(210, 100%, 55%, 0.043) 80%,
-    transparent 100%
-  );
-  --spotlight-gradient-third: radial-gradient(
-    50% 50% at 50% 50%,
-    hsla(210, 100%, 85%, 0.071) 0%,
-    hsla(210, 100%, 45%, 0.02) 80%,
-    transparent 100%
-  );
+/* ───────────────────────── Layout ───────────────────────── */
+
+@layer components {
+  .grid-site {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding-inline: var(--margin);
+    max-width: calc(1600px + 2 * var(--margin));
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .wrap-site {
+    padding-inline: var(--margin);
+    max-width: calc(1600px + 2 * var(--margin));
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .section-y {
+    padding-block: var(--section-y);
+  }
+
+  /* ── Type scale (§2.2) ── */
+  .t-mega,
+  .t-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 125%;
+    text-transform: uppercase;
+  }
+  .t-mega {
+    font-size: clamp(3rem, 0.9rem + 8.6vw, 9.5rem);
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+  }
+  .t-display {
+    font-size: clamp(2.5rem, 1rem + 6vw, 7rem);
+    line-height: 0.9;
+    letter-spacing: -0.025em;
+  }
+  .t-h1,
+  .t-h2,
+  .t-h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-stretch: 100%;
+  }
+  .t-h1 {
+    font-size: clamp(2rem, 1.2rem + 3.2vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+  .t-h2 {
+    font-size: clamp(1.625rem, 1.2rem + 1.8vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .t-h3 {
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .t-lead {
+    font-size: clamp(1.375rem, 1rem + 1.6vw, 2.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .t-body-l {
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+  }
+  .t-mono,
+  .t-mono-s {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+  }
+  .t-mono {
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+  }
+  .t-mono-s {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+  .measure {
+    max-width: 62ch;
+  }
+
+  /* Masked line used by reveals: a little bottom padding keeps descenders unclipped. */
+  .mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+
+  /* ── Outline heading (§3.1) ── */
+  .oh {
+    position: relative;
+    display: block;
+  }
+  .oh-fill {
+    position: relative;
+    z-index: 1;
+    display: block;
+    color: currentColor;
+  }
+  .oh-outline {
+    position: absolute;
+    inset: 0;
+    display: block;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1px currentColor;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ── Links ── */
+  .link-u {
+    position: relative;
+    display: inline-block;
+  }
+  .link-u::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform var(--dur-s) var(--ease-out-quart);
+  }
+  .link-u:hover::after,
+  .link-u:focus-visible::after,
+  .link-u[data-active='true']::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  .link-u--static::after {
+    transform: scaleX(1);
+  }
+
+  /* ── Header (§3.1) ── */
+  .site-header-bar {
+    transition:
+      background-color var(--dur-s) var(--ease-out-quart),
+      border-color var(--dur-s) var(--ease-out-quart);
+    border-bottom: 1px solid transparent;
+  }
+  .site-header[data-solid='true'] .site-header-bar {
+    background-color: rgb(11 11 13 / 0.92);
+    border-bottom-color: var(--color-line);
+  }
+
+  /* ── Preloader shell (§5.1): only shown when the head script sets html.has-preloader ── */
+  .preloader {
+    display: none;
+  }
+  html.has-preloader .preloader {
+    display: flex;
+    animation: mk-failsafe-hide 0s linear 3.5s forwards;
+  }
+
+  /* ── Marquee (§5.7) ── */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .marquee[data-mode='css'] .marquee-track {
+    animation: marquee 34s linear infinite;
+  }
+  .marquee[data-mode='css'][data-paused='true'] .marquee-track {
+    animation-play-state: paused;
+  }
+  .marquee[data-mode='static'] .marquee-dup {
+    display: none;
+  }
+
+  /* ── Work (§3.2.3) ── */
+  .work {
+    background-color: var(--w-bg);
+    color: var(--w-fg);
+  }
+  .w-muted {
+    color: var(--w-muted);
+  }
+  .w-accent {
+    color: var(--w-accent);
+  }
+  .w-border {
+    border-color: color-mix(in srgb, var(--w-fg) 24%, transparent);
+  }
+  .w-line {
+    background-color: color-mix(in srgb, var(--w-fg) 16%, transparent);
+  }
+
+  /* Browser frame chrome follows the surrounding text colour (§3.2.3: rgba(fg, .08)). */
+  .frame-chrome {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+  }
+  .frame-body {
+    background-color: color-mix(in srgb, currentColor 6%, transparent);
+  }
+  .phone-bezel {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  [data-hover] .phone-lift {
+    transform: translateY(-8px);
+  }
+
+  /* Hide the native cursor only over "view" targets, and only once the custom cursor is live. */
+  html.has-cursor [data-cursor='view'],
+  html.has-cursor [data-cursor='view'] * {
+    cursor: none;
+  }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 
-/* Grid Pattern */
-/* :root {
-  --grid-color: rgba(102, 102, 102, 0.06); /* Light mode grid */
-
-:root {
-  --grid-color: rgba(44, 44, 44, 0.06); /* Dark mode grid */
+/* ───────────────────────── Intro gating (§5.0) ─────────────────────────
+   html.intro-pending is added by the inline head script only when motion is allowed.
+   The hero/case intro removes it as soon as GSAP has set its start states; the CSS
+   animation below is a fail-safe that reveals everything after 2.5s regardless.
+   opacity never drops below 0.01 so the LCP text still counts as painted. */
+html.intro-pending [data-intro] {
+  opacity: 0.01;
+  animation: mk-failsafe-show 0s linear 2.5s forwards;
 }
 
-.bg-grid {
-  background-image:
-    linear-gradient(var(--grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-  background-size: 40px 40px;
+@keyframes mk-failsafe-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mk-failsafe-hide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes scroll-cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(300%);
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-/* Custom class to hide scrollbar */
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.hide-scrollbar {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-}
-
-/*scrollbar style*/
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--color-darkmode);
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(147, 147, 147, 0.326);
-  border-radius: 5px;
-}
-
-.sidebar:hover::-webkit-scrollbar-thumb {
-  background: #454545;
+/* ───────────────────────── Reduced motion (§5.0) ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html.intro-pending [data-intro] {
+    opacity: 1;
+    animation: none;
+  }
+  .marquee .marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+  .marquee .marquee-dup {
+    display: none;
+  }
+  .animate-scroll-cue {
+    animation: none;
+  }
+  .link-u::after {
+    transition-duration: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
 }
