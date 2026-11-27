@@ -1,0 +1,89 @@
+{
+  "projects": {
+    "lumen-atelier": {
+      "desktop": {
+        "width": 2400,
+        "height": 1500,
+        "blurDataURL": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoQAAoAAsBMJZQCdAEPSdfQAAD+9QTEwqftalBppRh1Gj1U63heIsEbgSlMOPWPTqhlcqQHqGbCBA8GZ7MVzLdYQAA="
+      },
+      "mobile": {
+        "width": 780,
+        "height": 1688,
+        "blurDataURL": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAgCdASoQAAoAAsBMJZQCdAEf/AqF6vAAAP73FhP4dBZ70dJeIi68aJVZhpkZhhPHLndAAAA="
+      },
+      "full": {
+        "width": 1440,
+        "height": 9470
+      }
+    },
+    "kodo-coffee": {
+      "desktop": {
+        "width": 2400,
+        "height": 1500,
+        "blurDataURL": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQAgCdASoQAAoAAsBMJZACdAEVK4g4GFxgAP7vlE7GcY36/xjzBocNi5ImuDP7FB+mcIzkx8MknMKQ5vh4PKteJUYJ2YqezR8HpRB06iFUx9Bh/ox6QPMZBuYxj+8hwAA="
+      },
+      "mobile": {
+        "width": 780,
+        "height": 1688,
+        "blurDataURL": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQAAoAAsBMJYwCdAYuHJ/jm+5gAP71oQDX5VtNTTdyjiTj7lLALX/WC6ag3EpXF9kfYSXGuo5lXOVat9yp4nQ3gfvRx+M+sUOY8qwQqmEz5AAA"
+      },
+      "full": {
+        "width": 1440,
+        "height": 11455
+      }
+    },
+    "nocturne-festival": {
+      "desktop": {
+        "width": 2400,
+        "height": 1500,
+        "blurDataURL": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAQCdASoQAAoAAsBMJZQAD5DwX+5+JQAA/u7z+uGwm2FoZVoyUkGqv9Bo/DZcd0sk2b+vOivnI1yMA8P4gGs6LqhXTCXEfi99Qzmp4XR5lmXhZeScq7KcAAA="
+      },
+      "mobile": {
+        "width": 780,
+        "height": 1688,
+        "blurDataURL": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoQAAoAAsBMJQAAWP+XHZLafAD+98gnr0voTQPTVC/bPubRLJ3lUjhtnmTawhUESATzMyMG+VMQ/p2qdPUXG7QNph5O+jaIlvwAAA=="
+      },
+      "gallery": {
+        "lineup": {
+          "width": 2400,
+          "height": 1500,
+          "blurDataURL": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACwAQCdASoQAAoAAsBMJZwAAtyXXHYAAP7qTpPgk+mKSyHqzSQvLzskHm5zlryYHN7wYL2shC3lF370HtclDfZVrvTry/SOgmwTxRiX/lEc+gCwAAA="
+        },
+        "tickets": {
+          "width": 2400,
+          "height": 1500,
+          "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACwAQCdASoQAAoAAsBMJaQAAxf+3lAAAP75LWKkY7dhtYVzt8PF+ndtXV2LfdSiFjJxqo7cTeD0nobyn8vtwkMgcyCwHAAA"
+        }
+      }
+    },
+    "vanta-ev": {
+      "desktop": {
+        "width": 2400,
+        "height": 1500,
+        "blurDataURL": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAADwAQCdASoQAAoAAsBMJZQC7AEO/H+mvkAA/vpbgU7/KLbMGGBe6XAA"
+      },
+      "mobile": {
+        "width": 780,
+        "height": 1688,
+        "blurDataURL": "data:image/webp;base64,UklGRiwAAABXRUJQVlA4ICAAAAAwAQCdASoQAAoAAsBMJaQAA3AA/vbDsmMKcDeWDnhAAA=="
+      },
+      "full": {
+        "width": 1440,
+        "height": 9726
+      }
+    }
+  },
+  "portrait": {
+    "width": 432,
+    "height": 432,
+    "blurDataURL": "data:image/webp;base64,UklGRtgAAABXRUJQVlA4WAoAAAAQAAAADwAACQAAQUxQSFcAAAABcBxJkqPM3pf1B+XnKVfOC3gpMzSz04VcXIiICbDU2Hw8FD+Oc2uSJZv1QgDqsiXLE8UDwgtTNut4iK96MNiqSPyUYt3jVDrtDtUEmwfV4vTXeYdqgi0AVlA4IFoAAADQAQCdASoQAAoAAsBMJZQAAsSDYspNgAD++P+moaiNTxX0mce2tAXGaiX3ziJmpv8qcha5/AS2OGCvF0c27CBg3RTr73hNpsGzc2wUGZ3D2g4j5UAeO8Z4AAA="
+  },
+  "makend_light": {
+    "width": 401,
+    "height": 99
+  },
+  "makend_dark": {
+    "width": 401,
+    "height": 99
+  }
+}
