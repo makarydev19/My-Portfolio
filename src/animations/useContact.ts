@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { fadeGroup, labelAndHeading, linesReveal, useSectionMotion } from './core';
+import { fadeGroup, labelAndHeading, linesReveal, once, useSectionMotion } from './core';
 import { $$, d, gsap } from './gsap';
 
 /** Contact (DESIGN.md §5.9). */
@@ -28,7 +28,7 @@ export function useContact(anchor: RefObject<HTMLElement | null>) {
         duration: d(0.7, mode),
         ease: 'power3.out',
         delay: 0.2,
-        scrollTrigger: { trigger: heading ?? email, start: 'clamp(top 75%)', once: true },
+        scrollTrigger: once(heading ?? email, 'top 75%'),
       });
     }
     fadeGroup($$<HTMLElement>(root, '[data-anim="form-field"]').slice(0, 5), mode, { start: 'top 80%', y: 16 });

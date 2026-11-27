@@ -24,11 +24,17 @@ const HEADER_OFFSET = -72;
 const kindNow = (): Kind =>
   window.matchMedia(MQ.reduce).matches ? 'reduce' : window.matchMedia(MQ.desktop).matches ? 'desktop' : 'mobile';
 
+/**
+ * After a route change, focus the new page's h1, or, when the URL targets a section (/#work),
+ * that section's heading: focusing the off-screen hero h1 would send the next Tab back to the top.
+ */
 function focusHeading() {
-  const h1 = document.querySelector<HTMLElement>('main h1');
-  if (!h1) return;
-  if (!h1.hasAttribute('tabindex')) h1.setAttribute('tabindex', '-1');
-  h1.focus({ preventScroll: true });
+  const hash = window.location.hash;
+  const section = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+  const target = section ? (section.querySelector<HTMLElement>('h2') ?? section) : document.querySelector<HTMLElement>('main h1');
+  if (!target) return;
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
 }
 
 /**
@@ -59,6 +65,11 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     pathRef.current = pathname;
   }, [pathname]);
+
+  const resetScroll = useCallback(() => {
+    scrollTo(0, { immediate: true });
+    window.scrollTo(0, 0);
+  }, [scrollTo]);
 
   const setCovered = useCallback((k: Kind) => {
     if (k === 'desktop') {
@@ -124,6 +135,11 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
       const covered = () => {
         phase.current = 'covered';
+        // Jump to the top while the panels hide the page, BEFORE the new route mounts. The new
+        // page builds its ScrollTriggers in layout effects, which run before <PageEnter> resets
+        // the scroll; created at the old page's scroll depth, its once-triggers fire and kill
+        // themselves mid-refresh, which crashed ScrollTrigger on case → case navigation.
+        resetScroll();
         router.push(url.pathname + url.hash, { scroll: false });
         // Fail-safe: never leave the panels up if the route is slow to commit.
         failsafe.current = window.setTimeout(reveal, 2500);
@@ -148,7 +164,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         );
       }
     },
-    [router, scrollTo, lock, reveal],
+    [router, scrollTo, lock, reveal, resetScroll],
   );
 
   const onPageEnter = useCallback(() => {
@@ -186,12 +202,13 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       kind.current = k;
       setLabel('');
       setCovered(k);
+      resetScroll();
       phase.current = 'covered';
       failsafe.current = window.setTimeout(reveal, 2500);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, [reveal, setCovered]);
+  }, [reveal, setCovered, resetScroll]);
 
   useEffect(() => () => window.clearTimeout(failsafe.current), []);
 

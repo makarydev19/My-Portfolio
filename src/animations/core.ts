@@ -48,11 +48,17 @@ export function useSectionMotion(
   });
 }
 
-/** One-shot trigger defaults (§5.0 rule 2). */
+/**
+ * One-shot trigger defaults (§5.0 rule 2): plays on the first enter and never reverses.
+ * Deliberately NOT `once: true`. A `once` trigger kills itself the moment it activates, and when
+ * the page is created already scrolled past it (a direct load of /#contact, a browser-restored
+ * position, a route change), that kill lands inside another trigger's refresh loop: ScrollTrigger
+ * then reads a removed entry and throws ("reading 'end'"), which crashed the whole page.
+ * `play none none none` gives the same one-shot behaviour while the trigger stays alive.
+ */
 export const once = (trigger: Element, start = 'top 85%'): ScrollTrigger.Vars => ({
   trigger,
   start: `clamp(${start})`,
-  once: true,
   toggleActions: 'play none none none',
 });
 
@@ -88,20 +94,51 @@ export function labelAndHeading(root: HTMLElement, mode: Mode) {
   });
 }
 
+/**
+ * Masked line split that is only kept when it does not change the element's height. Some copy
+ * (nested inline spans such as the Japanese 鼓動, or a tight measure) wraps onto one more line once
+ * split; reverting that split after the reveal then pulls everything below up by a line while the
+ * visitor is reading it (a visible jump, CLS ≈ 0.05 on small phones). Split + check + revert run
+ * in one frame, so a rejected split never paints. Returns null when the split was rejected.
+ */
+export function splitLines(el: HTMLElement, vars: Partial<SplitText.Vars> = {}): SplitText | null {
+  const before = el.getBoundingClientRect().height;
+  const split = SplitText.create(el, { mask: 'lines', aria: 'none', ...vars, type: 'lines' });
+  if (Math.abs(el.getBoundingClientRect().height - before) > 1) {
+    split.revert();
+    return null;
+  }
+  return split;
+}
+
 /** SplitText lines rising out of masks, played once. Reverted on completion so lines re-flow. */
 export function linesReveal(
   el: HTMLElement,
   mode: Mode,
   opts: { start?: string; delay?: number; duration?: number; trigger?: Element; scroll?: boolean } = {},
 ) {
-  const split = SplitText.create(el, { type: 'lines', mask: 'lines', aria: 'none', linesClass: 'split-line' });
+  const scrollTrigger = opts.scroll === false ? undefined : once(opts.trigger ?? el, opts.start ?? 'top 85%');
+  const split = splitLines(el, { linesClass: 'split-line' });
+  if (!split) {
+    // Same timing, no split: a single fade/rise that cannot reflow the text.
+    const tween = gsap.from(el, {
+      opacity: 0,
+      y: 16,
+      duration: d(opts.duration ?? 0.9, mode),
+      ease: 'expo.out',
+      delay: opts.delay ?? 0,
+      scrollTrigger,
+      clearProps: 'transform,opacity',
+    });
+    return { split: null, tween };
+  }
   const tween = gsap.from(split.lines, {
     yPercent: 100,
     duration: d(opts.duration ?? 0.9, mode),
     ease: 'expo.out',
     stagger: st(0.08, mode),
     delay: opts.delay ?? 0,
-    scrollTrigger: opts.scroll === false ? undefined : once(opts.trigger ?? el, opts.start ?? 'top 85%'),
+    scrollTrigger,
     onComplete: () => split.revert(),
   });
   return { split, tween };
@@ -152,13 +189,16 @@ export function bracketOpen(
       0,
     );
   }
-  const open = frame.parentElement?.querySelector('[data-anim="fb-open"]');
-  const close = frame.parentElement?.querySelector('[data-anim="fb-close"]');
+  const open = frame.parentElement?.querySelector<HTMLElement>('[data-anim="fb-open"]');
+  const close = frame.parentElement?.querySelector<HTMLElement>('[data-anim="fb-close"]');
   if (open && close) {
-    const w = () => frame.offsetWidth / 2;
+    // Travel so each stroke's outer edge lands on the frame edge (not past it: a stroke left
+    // translated beyond the frame widens the page on phones, where the gutter is only 20px).
+    const w = () => Math.max(0, frame.offsetWidth / 2 - close.offsetWidth - 2);
     tl.fromTo(open, { x: 0, opacity: 1 }, { x: () => -w(), duration: dur, ease: 'expo.out' }, 0)
       .fromTo(close, { x: 0, opacity: 1 }, { x: () => w(), duration: dur, ease: 'expo.out' }, 0)
-      .to([open, close], { opacity: 0, duration: 0.2, ease: 'none' }, dur - 0.2);
+      .to([open, close], { opacity: 0, duration: 0.2, ease: 'none' }, dur - 0.2)
+      .set([open, close], { clearProps: 'transform,opacity' }, dur);
   }
   return tl;
 }
