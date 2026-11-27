@@ -6,11 +6,20 @@ import { Chip } from '@/components/ui/Chip';
 import type { Project } from '@/content/types';
 import { cn } from '@/lib/cn';
 
-const COUNTERS = ['01', '02', '03', '04'];
-
 /** One project in Selected work (DESIGN.md §3.2.3). */
-export function WorkItem({ project, position, eager }: { project: Project; position: number; eager?: boolean }) {
+export function WorkItem({
+  project,
+  position,
+  total,
+  eager,
+}: {
+  project: Project;
+  position: number;
+  total: number;
+  eager?: boolean;
+}) {
   const p = project;
+  const counters = Array.from({ length: total }, (_, i) => String(i + 1).padStart(2, '0'));
   const href = `/work/${p.slug}`;
   const linkName = `${p.title}, view case study`;
   const btn =
@@ -34,8 +43,8 @@ export function WorkItem({ project, position, eager }: { project: Project; posit
         >
           <div className='flex items-end gap-4'>
             <span aria-hidden='true' className='t-h1 mask hidden h-[1em] leading-none lg:block'>
-              <span data-anim='work-counter' className='block' style={{ transform: `translateY(-${position * 25}%)` }}>
-                {COUNTERS.map(n => (
+              <span data-anim='work-counter' className='block' style={{ transform: `translateY(-${(position * 100) / total}%)` }}>
+                {counters.map(n => (
                   <span key={n} className='block h-[1em] leading-none' style={{ WebkitTextStroke: '1px currentColor', WebkitTextFillColor: 'transparent' }}>
                     {n}
                   </span>
@@ -46,7 +55,7 @@ export function WorkItem({ project, position, eager }: { project: Project; posit
           <p data-anim='work-fade' className='t-mono-s w-muted mt-0 lg:mt-6'>
             <span className='w-accent'>{p.index}</span>
             <span className='mx-2'>·</span>
-            {p.type} · {p.category} · {p.year}
+            {[p.type, p.category, p.year].filter(Boolean).join(' · ')}
           </p>
           <h3 id={`work-${p.slug}-title`} className='t-display mt-4 lg:text-[4.2vw] xl:text-[min(4.2vw,5rem)]' data-anim='work-title'>
             <TransitionLink href={href} label={p.title} className='block'>
@@ -122,17 +131,19 @@ export function WorkItem({ project, position, eager }: { project: Project; posit
                 </div>
               </BrowserFrame>
             </TransitionLink>
-            <div
-              data-anim='work-phone'
-              aria-hidden='true'
-              className='absolute right-0 bottom-0 hidden w-[200px] lg:block'
-            >
-              <div data-anim='work-phone-depth'>
-                <PhoneFrame className='phone-lift transition-transform duration-[600ms] ease-out-expo'>
-                  <ProjectMedia image={p.media.mobile} sizes='200px' anim='phone-shot' />
-                </PhoneFrame>
+            {p.media.mobile ? (
+              <div
+                data-anim='work-phone'
+                aria-hidden='true'
+                className='absolute right-0 bottom-0 hidden w-[200px] lg:block'
+              >
+                <div data-anim='work-phone-depth'>
+                  <PhoneFrame className='phone-lift transition-transform duration-[600ms] ease-out-expo'>
+                    <ProjectMedia image={p.media.mobile} sizes='200px' anim='phone-shot' />
+                  </PhoneFrame>
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
         </div>
       </article>

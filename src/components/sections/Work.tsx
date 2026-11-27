@@ -38,7 +38,7 @@ export function Work() {
       </div>
       <ol className='mt-16 flex flex-col gap-24 lg:mt-24 lg:gap-40'>
         {projects.map((p, i) => (
-          <WorkItem key={p.slug} project={p} position={i} eager={i === 0} />
+          <WorkItem key={p.slug} project={p} position={i} total={projects.length} eager={i === 0} />
         ))}
       </ol>
     </section>

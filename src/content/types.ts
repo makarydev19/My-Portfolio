@@ -13,23 +13,30 @@ export type TechKey =
   | 'framer'
   | 'lenis';
 
-export type ProjectSlug = 'lumen-atelier' | 'kodo-coffee' | 'nocturne-festival' | 'vanta-ev';
+export type ProjectSlug = 'mcc' | 'lumen-atelier' | 'kodo-coffee' | 'nocturne-festival' | 'vanta-ev' | 'index-portfolio';
 
 export type Project = {
   slug: ProjectSlug;
-  index: '01' | '02' | '03' | '04';
-  /** Display casing: "Lumen Atelier", "Kōdo Coffee", "NOCTURNE", "VANTA". */
+  /** Two-digit position in the list: "01"…"06". */
+  index: string;
+  /** Display casing: "MCC", "Lumen Atelier", "Kōdo Coffee", "NOCTURNE", "VANTA", "INDEX". */
   title: string;
   category: string;
-  year: string;
-  type: 'Concept project';
+  /** null: not stated anywhere verifiable; hidden by the UI. */
+  year: string | null;
+  type: 'Concept project' | 'Client project';
+  /** Case hero "Role" cell. */
+  role: string;
   /** Host shown in the browser-frame chrome bar. */
   host: string;
   summary: string;
   intro: string;
   challenge: string;
   approach: string;
-  mobileNote: string;
+  /** Shown with the phone capture; omitted when there is no phone capture. */
+  mobileNote?: string;
+  /** Label of the highlights list: "Motion" for the concept sites, "Build" for client work. */
+  highlightsLabel: string;
   /** Exactly 4. */
   highlights: { title: string; body: string; tag: string }[];
   stack: string[];
@@ -43,8 +50,8 @@ export type Project = {
     swatches: [string, string, string, string];
   };
   links: { live: string; source: string };
-  /** full: lumen / kodo / vanta. gallery: nocturne (lineup, tickets). */
-  media: { desktop: Img; mobile: Img; full?: Img; gallery?: (Img & { caption: string })[] };
+  /** full: lumen / kodo / vanta. gallery: nocturne, index, mcc. mobile: every project but mcc. */
+  media: { desktop: Img; mobile?: Img; full?: Img; gallery?: (Img & { caption: string })[] };
 };
 
 export type Site = {

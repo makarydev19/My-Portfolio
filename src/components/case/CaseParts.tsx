@@ -8,6 +8,7 @@ import { contrast } from '@/lib/text';
 
 /** On mobile (DESIGN.md §3.3.5). */
 export function MobileShowcase({ project: p }: { project: Project }) {
+  if (!p.media.mobile) return null;
   return (
     <section aria-labelledby='case-mobile' className='grid-site items-center gap-y-10'>
       <div className='col-span-full lg:col-span-4 lg:col-start-2'>
@@ -36,7 +37,7 @@ export function MotionHighlights({ project: p }: { project: Project }) {
   return (
     <section aria-labelledby='case-highlights' className='grid-site'>
       <h2 id='case-highlights' data-anim='cs-label' className='t-mono col-span-full mb-8 text-mute'>
-        <span className='text-lilac'>(Motion)</span> Highlights
+        <span className='text-lilac'>({p.highlightsLabel})</span> Highlights
       </h2>
       <ol className='col-span-full'>
         {p.highlights.map((h, i) => (
@@ -134,7 +135,7 @@ export function CaseLinks({ project: p }: { project: Project }) {
   );
 }
 
-/** Next case (DESIGN.md §3.3.10). 04 wraps to 01. */
+/** Next case (DESIGN.md §3.3.10). The last project wraps to the first. */
 export function NextProject({ next }: { next: Project }) {
   return (
     <section aria-label='Next case study' data-anim='next' className='relative overflow-hidden' style={{ color: next.palette.fg }}>

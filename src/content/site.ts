@@ -8,7 +8,7 @@ import type { Img, Project, ProjectSlug, Site } from './types';
 type MediaEntry = { width: number; height: number; blurDataURL?: string };
 type ProjectBlur = {
   desktop: MediaEntry;
-  mobile: MediaEntry;
+  mobile?: MediaEntry;
   full?: MediaEntry;
   gallery?: Record<string, MediaEntry>;
 };
@@ -26,13 +26,13 @@ function projectMedia(
   slug: ProjectSlug,
   title: string,
   desktopAlt: string,
-  mobileAlt: string,
+  mobileAlt: string | null,
   gallery?: { file: string; alt: string; caption: string }[],
 ): Project['media'] {
   const m = media[slug];
   return {
     desktop: img(slug, 'desktop', m.desktop, `${title} homepage on desktop: ${desktopAlt}`),
-    mobile: img(slug, 'mobile', m.mobile, `${title} homepage on a phone: ${mobileAlt}`),
+    ...(m.mobile && mobileAlt ? { mobile: img(slug, 'mobile', m.mobile, `${title} homepage on a phone: ${mobileAlt}`) } : {}),
     ...(m.full ? { full: img(slug, 'full', m.full, `Full-page capture of the ${title} site on desktop`) } : {}),
     ...(gallery && m.gallery
       ? {
@@ -100,8 +100,8 @@ export const site: Site = {
   work: {
     heading: 'Selected work',
     intro:
-      'Four self-initiated sites, four different worlds. Each one is a design and animation study, built end to end with Next.js, GSAP, Framer Motion and Lenis.',
-    meta: '2026 · 4 concept projects',
+      'A client website, then five self-initiated sites in five different worlds. Each concept is a design and animation study, built end to end with Next.js, GSAP, Framer Motion and Lenis.',
+    meta: 'Client & concept work · 6 projects',
   },
   toolkit: {
     heading: 'Toolkit',
@@ -206,12 +206,83 @@ export const site: Site = {
 
 export const projects: Project[] = [
   {
-    slug: 'lumen-atelier',
+    slug: 'mcc',
     index: '01',
+    title: 'MCC',
+    category: 'Construction company',
+    // TODO(owner): add the year once you confirm it; the UI hides a null year.
+    year: null,
+    type: 'Client project',
+    role: 'Front-end development',
+    host: 'mcc-egy.com',
+    summary: 'The website of Modern Construction Company, an Egyptian contractor, with a project portfolio the team runs from its own CMS.',
+    intro:
+      'MCC (Modern Construction Company) is a construction contractor in Egypt. Its website presents the company, its services and a portfolio of projects across the country, from the New Administrative Capital to Sharm El-Sheikh, with a page for every project.',
+    challenge:
+      "A contractor's portfolio keeps growing, and every project carries its own sector, location, client, status, photos and scope of works. Hard-coding that would mean calling a developer for every new project.",
+    approach:
+      'I built the site with Next.js and TypeScript and mounted Sanity Studio inside the same app, so the team edits projects at /studio. A projects schema captures each project, and GROQ queries feed the project grid and the detail pages. Visitors can filter by sector and location, page through the results and open a photo gallery for each project.',
+    highlightsLabel: 'Build',
+    highlights: [
+      {
+        title: 'Sanity Studio in the app',
+        body: 'The CMS runs at /studio inside the Next.js app, with a schema for sector, location, client, status and scope of works.',
+        tag: 'Sanity CMS',
+      },
+      {
+        title: 'Filterable portfolio',
+        body: 'Projects filter by sector and location and page through a paginated grid, with data fetched through SWR.',
+        tag: 'Filtering',
+      },
+      {
+        title: 'Project pages',
+        body: 'Every project gets its own route with generated metadata, its scope of works and a photo gallery.',
+        tag: 'Dynamic routes',
+      },
+      {
+        title: 'Light and dark themes',
+        body: 'A toggle switches the whole site between light and dark and remembers the choice.',
+        tag: 'Theming',
+      },
+    ],
+    stack: ['Next.js 14', 'React 18', 'TypeScript', 'Tailwind CSS 3', 'Sanity', 'Framer Motion', 'AOS', 'Swiper', 'EmailJS'],
+    fonts: 'Roboto + Inter',
+    palette: {
+      bg: '#FAF9F6',
+      fg: '#1C1C1C',
+      muted: '#55534F',
+      accent: '#C72124',
+      accentText: '#C72124',
+      swatches: ['#FAF9F6', '#1C1C1C', '#0D1215', '#C72124'],
+    },
+    links: { live: 'https://mcc-egy.com/', source: 'https://github.com/makarydev19/MCC' },
+    media: projectMedia(
+      'mcc',
+      'MCC',
+      'a hero photo of villas under construction with the headline "From concept to completion, we craft your dreams into existence…".',
+      null,
+      [
+        {
+          file: 'projects',
+          alt: 'MCC projects section: "What we have accomplished…" above project cards for Central Capital, Chili\'s Restaurant and Coral Sea Holiday Village Resort.',
+          caption: 'Projects: cards labelled with each location',
+        },
+        {
+          file: 'services',
+          alt: 'MCC services section: "Our Services…" with an Explore All Services button beside cards for concrete work and infrastructure works.',
+          caption: 'Services: photo cards with an explore link',
+        },
+      ],
+    ),
+  },
+  {
+    slug: 'lumen-atelier',
+    index: '02',
     title: 'Lumen Atelier',
     category: 'Architecture studio',
     year: '2026',
     type: 'Concept project',
+    role: 'Design & front-end development',
     host: 'lumen-atelier-nu-nine.vercel.app',
     summary: 'A slow, light-filled site for an architecture studio, where every image opens like a window.',
     intro:
@@ -221,6 +292,7 @@ export const projects: Project[] = [
     approach:
       'I paired Instrument Serif with Hanken Grotesk on a warm off-white and kept terracotta for the one word in each headline that matters. Every image sits in an arched frame that opens with a clip-path reveal. The archive runs on a pinned horizontal track on wider screens and falls back to a native scroll row on phones, so the page stays short and the gallery feels like a corridor.',
     mobileNote: 'On phones the horizontal pin becomes a native swipe row and the cursor effects switch off.',
+    highlightsLabel: 'Motion',
     highlights: [
       {
         title: 'Preloader to curtain',
@@ -266,11 +338,12 @@ export const projects: Project[] = [
   },
   {
     slug: 'kodo-coffee',
-    index: '02',
+    index: '03',
     title: 'Kōdo Coffee',
     category: 'Coffee e-commerce',
     year: '2026',
     type: 'Concept project',
+    role: 'Design & front-end development',
     host: 'kodo-coffee.vercel.app',
     summary: 'Coffee with a pulse: a product story for a roastery that runs on a heartbeat.',
     intro:
@@ -280,6 +353,7 @@ export const projects: Project[] = [
     approach:
       'One SVG coffee bag is the protagonist. It turns in 3D between pinned origin chapters while routes draw across a dot-matrix map. Commerce moments switch to Framer Motion springs (filtering, size controls, an add-to-bag dot that flies into the header) so they feel tactile and instant.',
     mobileNote: 'On phones the pinned origin story becomes stacked chapters under a sticky map strip.',
+    highlightsLabel: 'Motion',
     highlights: [
       {
         title: 'Heartbeat hero',
@@ -333,11 +407,12 @@ export const projects: Project[] = [
   },
   {
     slug: 'nocturne-festival',
-    index: '03',
+    index: '04',
     title: 'NOCTURNE',
     category: 'Music festival',
     year: '2026',
     type: 'Concept project',
+    role: 'Design & front-end development',
     host: 'nocturne-festival.vercel.app',
     summary: 'Three nights inside a power station: a loud, kinetic festival site that reacts to you.',
     intro:
@@ -348,6 +423,7 @@ export const projects: Project[] = [
       "Motion follows the visitor's energy. Headlines decode like a corrupted broadcast, marquees lean into scroll speed, and hovering an artist spawns a generative poster that trails the cursor. Underneath, the lineup is a plain semantic list, nothing flashes more than three times a second, and a Pause motion toggle applies the reduced-motion version site-wide.",
     mobileNote:
       'On phones the signal field draws fewer lines at 30fps, ticket tiers become a snap carousel and the pinned panels become simple fade-ups.',
+    highlightsLabel: 'Motion',
     highlights: [
       {
         title: 'Scramble hero',
@@ -416,11 +492,12 @@ export const projects: Project[] = [
   },
   {
     slug: 'vanta-ev',
-    index: '04',
+    index: '05',
     title: 'VANTA',
     category: 'Hypercar launch',
     year: '2026',
     type: 'Concept project',
+    role: 'Design & front-end development',
     host: 'vanta-ev.vercel.app',
     summary: 'Drawn in darkness, defined by light: a launch site for an electric hypercar, built entirely in SVG.',
     intro:
@@ -430,6 +507,7 @@ export const projects: Project[] = [
     approach:
       'I treated the page like a film. An ignition intro sweeps light across the name and reveals the car, specs count up over ghost copies so the layout never shifts, and the cockpit HUD draws in stage by stage. The configurator uses Framer Motion shared layout so swatches, spokes and price move as one system.',
     mobileNote: 'On phones the horizontal design track becomes a native, keyboard-scrollable row and nothing pins.',
+    highlightsLabel: 'Motion',
     highlights: [
       {
         title: 'Ignition intro',
@@ -468,6 +546,79 @@ export const projects: Project[] = [
       'VANTA',
       'outlined UMBRA wordmark over a dark hypercar silhouette with a cyan rim light.',
       'outlined UMBRA wordmark above a dark hypercar silhouette with a cyan rim light.',
+    ),
+  },
+  {
+    slug: 'index-portfolio',
+    index: '06',
+    title: 'INDEX',
+    category: 'Developer portfolio',
+    year: '2026',
+    type: 'Concept project',
+    role: 'Design & front-end development',
+    host: 'index-portfolio-theta.vercel.app',
+    summary: 'A typographic portfolio template that reads like a well-set catalogue, with a hover-preview work index and curtain page transitions.',
+    intro:
+      'INDEX is a front-end developer portfolio built as a reusable concept: one giant name, a work index, four case studies, an about page and a contact footer, all driven by a single content file. The identity is a placeholder ("Your Name"), so anyone can make it theirs. The look is Swiss and quiet: warm paper, near-black ink, one signal-red accent, hairline rules and a strict 12-column grid.',
+    challenge:
+      'A portfolio has to put the work first and still prove its author can build motion. The risk was a template that looks like every other dark, glowing developer site, or one whose effects get in the way of reading the case studies.',
+    approach:
+      "I let the typography carry the design and kept the motion precise and expo-eased. Headlines rise from masks and rules draw in. Every internal link runs through a curtain built with Framer Motion's AnimatePresence in template.tsx, which carries the destination's name and moves focus to the new heading. The covers are generated inline SVG, so the site loads no remote images.",
+    mobileNote: 'On phones each work row shows its cover inline instead of the hover preview, and the menu opens full screen with a clip-wipe.',
+    highlightsLabel: 'Motion',
+    highlights: [
+      {
+        title: 'Counter preloader',
+        body: 'A mono counter runs 00 to 100 and holds at 90 until the fonts are ready, then hands over to the hero intro. First visit only.',
+        tag: 'GSAP timeline',
+      },
+      {
+        title: 'Hover-preview work index',
+        body: 'A floating cover follows the pointer on springs, tilts with its velocity and wipes between projects with a clip-path.',
+        tag: 'Framer Motion',
+      },
+      {
+        title: 'Curtain transitions',
+        body: "An ink curtain, or the project's own colour, carries the destination's name across every route change.",
+        tag: 'AnimatePresence',
+      },
+      {
+        title: 'Scrubbed statement',
+        body: 'The about statement pins while each word brightens as you scroll, with a live progress counter beside it.',
+        tag: 'ScrollTrigger',
+      },
+    ],
+    stack: ['Next.js 16', 'TypeScript', 'Tailwind CSS 4', 'GSAP', 'ScrollTrigger', 'SplitText', 'Framer Motion', 'Lenis'],
+    fonts: 'Inter Tight + JetBrains Mono',
+    palette: {
+      bg: '#F2F1ED',
+      fg: '#0D0D0D',
+      muted: '#5E5D59',
+      accent: '#FF3B14',
+      accentText: '#C4240A',
+      swatches: ['#F2F1ED', '#E4E2DC', '#0D0D0D', '#FF3B14'],
+    },
+    links: {
+      live: 'https://index-portfolio-theta.vercel.app',
+      source: 'https://github.com/makarydev19/index-portfolio',
+    },
+    media: projectMedia(
+      'index-portfolio',
+      'INDEX',
+      'a giant "Your Name" placeholder above the statement "I build motion-led websites that load fast, read clearly and move with intent."',
+      'the "Your Name" placeholder title above the statement and a menu button.',
+      [
+        {
+          file: 'work',
+          alt: 'INDEX work page: a two-column grid of project cards, one of them hovered.',
+          caption: 'Work: a two-column grid of parallax cards',
+        },
+        {
+          file: 'case',
+          alt: 'INDEX case study page: the NOCTURNE case hero with its title, meta row and cover.',
+          caption: 'Case study: hero with the cover frame',
+        },
+      ],
     ),
   },
 ];

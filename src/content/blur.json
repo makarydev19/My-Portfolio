@@ -1,5 +1,24 @@
 {
   "projects": {
+    "mcc": {
+      "desktop": {
+        "width": 1902,
+        "height": 1189,
+        "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoQAAoAAsBMJZwAAueELe4XAAD+ZtqWNy8dQyaCKeSWEp1hV3PF7exdblD/+jGkUwu2ehVhvPHCAAAA"
+      },
+      "gallery": {
+        "projects": {
+          "width": 1908,
+          "height": 1193,
+          "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoQAAoAAsBMJaQAAujPp/yAAAD++PYdKuCMHf9WWwvTsfO657JqiPy6tCVRIVf0LB0WwuzfKTy6HJfcy9FundgCaPhAAA=="
+        },
+        "services": {
+          "width": 1908,
+          "height": 1193,
+          "blurDataURL": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoQAAoAAsBMJZQCdAEQ/Ci3SgAA8qfsZWWtQYGX2J5vVJifLV3XgLOCuS/2zG397DAhG6p2oJVwpReLeAwdWAGTl4wiDgAWQAA="
+        }
+      }
+    },
     "lumen-atelier": {
       "desktop": {
         "width": 2400,
@@ -70,6 +89,30 @@
       "full": {
         "width": 1440,
         "height": 9726
+      }
+    },
+    "index-portfolio": {
+      "desktop": {
+        "width": 2400,
+        "height": 1500,
+        "blurDataURL": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAACwAQCdASoQAAoAAsBMJZwAAuRtREgAAP73LFawzWCi9vwt5eP5FsCMLpynyseTH6GcDagkECRFsELWYfnYlkxbOBAAAA=="
+      },
+      "mobile": {
+        "width": 780,
+        "height": 1688,
+        "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAAAwAQCdASoQAAoAAsBMJZwAA3AA/vUd4MinkBpk2/Da4jHYG8TS3oQAAAA="
+      },
+      "gallery": {
+        "work": {
+          "width": 2400,
+          "height": 1500,
+          "blurDataURL": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABwAgCdASoQAAoAAsBMJYwCdB2gDY/MXfOnUN3AAOJ/FaBeH8KGoCxFKGvfUlevzGeit0xL5cQZfYZm5y3bk92yH4j9ctEzlDPpEjbkTeEH4tiLhf704Q8dAfusKw4OsVWw0arM0IKeuAAA"
+        },
+        "case": {
+          "width": 2400,
+          "height": 1500,
+          "blurDataURL": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAQCdASoQAAoAAsBMJYwAAuQk305MtIAA/vUHsjyBdy/6Y50+xUtzppiIWa3SaZ7bkT9VzoDmiJ4z0KxpaG7FnXBki1QhchtrjPL1YGmD+fiu4C/DWPF9skjgUAAA"
+        }
       }
     }
   },

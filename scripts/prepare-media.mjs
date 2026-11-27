@@ -2,7 +2,8 @@
 /**
  * One-off media pipeline (DESIGN.md §4). Run with `npm run media`.
  *
- * - Converts the four concept sites' PNG screenshots into WebP under public/projects/<slug>/
+ * - Converts the project screenshots into WebP under public/projects/<slug>/
+ *   (the concept sites from SCREENSHOTS_DIR; MCC from the v1 commit's public/assets, see below)
  * - Trims the MAKEND logos into public/brand/
  * - Converts the portrait into public/brand/portrait.webp
  * - Renders the favicon set (app/icon.png, app/apple-icon.png) from the bracket geometry
@@ -11,7 +12,9 @@
  * Source screenshots live outside the repo (SCREENSHOTS_DIR, default /home/user/portfolio).
  * Outputs are committed; the PNG sources are not.
  */
-import { mkdir, writeFile, access } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, writeFile, access } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -20,12 +23,57 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = process.env.SCREENSHOTS_DIR ?? '/home/user/portfolio';
 const out = (...p) => path.join(root, ...p);
 
+// The v1 portfolio commit that still holds the MCC screenshots (public/assets/mccWeb*.png).
+const V1_COMMIT = 'd36393107bc4b614dfcfc85b0ec060a9b75912ab';
+
 const projects = [
+  // Real client work. No phone capture exists; the 2:1 desktop captures are padded to 16:10.
+  {
+    slug: 'mcc',
+    git: { desktop: 'mccWeb.png', projects: 'mccWeb2.png', services: 'mccWeb3.png' },
+    mobile: false,
+    pad: true,
+    gallery: ['projects', 'services'],
+  },
   { slug: 'lumen-atelier', dir: '01-lumen-atelier', full: true },
   { slug: 'kodo-coffee', dir: '02-kodo-coffee', full: true },
   { slug: 'nocturne-festival', dir: '03-nocturne-festival', gallery: ['lineup', 'tickets'] },
   { slug: 'vanta-ev', dir: '04-vanta-ev', full: true },
+  { slug: 'index-portfolio', dir: '05-index-portfolio', gallery: ['work', 'case'] },
 ];
+
+/** Writes the MCC captures from the v1 commit into a temp dir that mimics a screenshots folder. */
+async function fromGit(files) {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'mk-media-'));
+  for (const [name, file] of Object.entries(files)) {
+    const buf = execFileSync('git', ['show', `${V1_COMMIT}:public/assets/${file}`], { cwd: root, maxBuffer: 64 << 20 });
+    await writeFile(path.join(dir, `${name}.png`), buf);
+  }
+  return dir;
+}
+
+/** Pads a short capture at the bottom to 16:10 with its own bottom-edge colour, so the frame's
+ * object-fit: cover keeps the full width (logo and nav) instead of cropping the sides. */
+async function padTo16x10(input) {
+  const img = sharp(input);
+  const { width, height } = await img.metadata();
+  const target = Math.round((width * 10) / 16);
+  if (height >= target) return input;
+  const { data, info } = await sharp(input).extract({ left: 0, top: height - 2, width, height: 2 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const px = info.width * info.height;
+  const avg = [0, 1, 2].map(c => {
+    let sum = 0;
+    for (let i = 0; i < px; i++) sum += data[i * 3 + c];
+    return Math.round(sum / px);
+  });
+  const out = input.replace(/\.png$/, '.padded.png');
+  await sharp(input)
+    .removeAlpha()
+    .extend({ bottom: target - height, background: { r: avg[0], g: avg[1], b: avg[2] } })
+    .png()
+    .toFile(out);
+  return out;
+}
 
 const exists = p => access(p).then(() => true, () => false);
 
@@ -45,7 +93,7 @@ async function blur(input) {
 const data = { projects: {}, portrait: null };
 
 for (const p of projects) {
-  const shots = path.join(SRC, p.dir, 'screenshots');
+  const shots = p.git ? await fromGit(p.git) : path.join(SRC, p.dir, 'screenshots');
   if (!(await exists(shots))) {
     console.warn(`! missing ${shots}, skipping ${p.slug}`);
     continue;
@@ -54,18 +102,28 @@ for (const p of projects) {
   const dest = out('public', 'projects', p.slug);
   await mkdir(dest, { recursive: true });
   const entry = {};
-  entry.desktop = await toWebp(path.join(shots, 'desktop.png'), path.join(dest, 'desktop.webp'), { width: 2400, height: 1500, quality: 80 });
-  entry.desktop.blurDataURL = await blur(path.join(shots, 'desktop.png'));
-  entry.mobile = await toWebp(path.join(shots, 'mobile.png'), path.join(dest, 'mobile.webp'), { quality: 80 });
-  entry.mobile.blurDataURL = await blur(path.join(shots, 'mobile.png'));
+  // Wide sources are resized to 2400×1500; smaller (padded) captures keep their native width.
+  const frame = async (name, output) => {
+    let input = path.join(shots, `${name}.png`);
+    if (p.pad) input = await padTo16x10(input);
+    const { width } = await sharp(input).metadata();
+    const size = width >= 2400 ? { width: 2400, height: 1500 } : { width, height: Math.round((width * 10) / 16) };
+    const info = await toWebp(input, output, { ...size, quality: 80 });
+    info.blurDataURL = await blur(input);
+    return info;
+  };
+  entry.desktop = await frame('desktop', path.join(dest, 'desktop.webp'));
+  if (p.mobile !== false) {
+    entry.mobile = await toWebp(path.join(shots, 'mobile.png'), path.join(dest, 'mobile.webp'), { quality: 80 });
+    entry.mobile.blurDataURL = await blur(path.join(shots, 'mobile.png'));
+  }
   if (p.full) {
     entry.full = await toWebp(path.join(shots, 'full-desktop.png'), path.join(dest, 'full.webp'), { width: 1440, quality: 72 });
   }
   if (p.gallery) {
     entry.gallery = {};
     for (const g of p.gallery) {
-      entry.gallery[g] = await toWebp(path.join(shots, `${g}.png`), path.join(dest, `${g}.webp`), { width: 2400, height: 1500, quality: 80 });
-      entry.gallery[g].blurDataURL = await blur(path.join(shots, `${g}.png`));
+      entry.gallery[g] = await frame(g, path.join(dest, `${g}.webp`));
     }
   }
   data.projects[p.slug] = entry;

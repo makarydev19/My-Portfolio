@@ -6,7 +6,7 @@ import { CaseLinks, MobileShowcase, MotionHighlights, NextProject, PaletteStrip,
 import { CaseSection } from './CaseSection';
 import { ScrollThrough } from './ScrollThrough';
 
-/** One template for all four case studies (DESIGN.md §3.3). */
+/** One template for every case study (DESIGN.md §3.3). */
 export function CaseStudy({ project, next }: { project: Project; next: Project }) {
   return (
     <article data-motion='case' aria-labelledby='case-title'>

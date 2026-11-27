@@ -6,8 +6,8 @@ import type { Project } from '@/content/types';
 /** Case hero (DESIGN.md §3.3.1): the only band in the project's own bg/fg. */
 export function CaseHero({ project: p }: { project: Project }) {
   const meta = [
-    { label: 'Role', value: 'Design & front-end development' },
-    { label: 'Type', value: 'Self-initiated concept' },
+    { label: 'Role', value: p.role },
+    { label: 'Type', value: p.type === 'Client project' ? 'Client website' : 'Self-initiated concept' },
     { label: 'Stack', value: p.stack.join(' · ') },
   ];
   return (
@@ -15,8 +15,8 @@ export function CaseHero({ project: p }: { project: Project }) {
       <div style={{ backgroundColor: p.palette.bg, color: p.palette.fg }} className='pt-28 pb-16 lg:pt-40 lg:pb-24'>
         <div className='grid-site'>
           <p data-intro data-anim='ch-mono' className='t-mono col-span-full' style={{ color: p.palette.muted }}>
-            <span style={{ color: p.palette.accentText }}>({p.index})</span> Case study · {p.type} · {p.category} ·{' '}
-            {p.year}
+            <span style={{ color: p.palette.accentText }}>({p.index})</span>{' '}
+            {['Case study', p.type, p.category, p.year].filter(Boolean).join(' · ')}
           </p>
           <h1
             id='case-title'

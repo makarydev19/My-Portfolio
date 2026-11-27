@@ -1,8 +1,8 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { bracketOpen, labelAndHeading, linesReveal, once, useSectionMotion } from './core';
-import { $$, d, gsap, ScrollTrigger, SplitText } from './gsap';
+import { bracketOpen, labelAndHeading, linesReveal, once, splitLines, useSectionMotion } from './core';
+import { $$, d, gsap, ScrollTrigger } from './gsap';
 
 const INK = { '--w-bg': '#0B0B0D', '--w-fg': '#EDEAF2', '--w-muted': '#A19EAB', '--w-accent': '#CBACF9' };
 
@@ -41,6 +41,7 @@ export function useWork(anchor: RefObject<HTMLElement | null>) {
       else switchCall = gsap.delayedCall(0.18, () => gsap.set(root, vars));
     };
     let lastIndex = 0;
+    const step = 100 / Math.max(items.length, 1);
     items.forEach((item, i) => {
       const counter = item.querySelector<HTMLElement>('[data-anim="work-counter"]');
       ScrollTrigger.create({
@@ -53,8 +54,8 @@ export function useWork(anchor: RefObject<HTMLElement | null>) {
           if (counter && mode === 'desktop') {
             gsap.fromTo(
               counter,
-              { y: 0, yPercent: -lastIndex * 25 },
-              { yPercent: -i * 25, duration: 0.6, ease: 'expo.out', overwrite: true },
+              { y: 0, yPercent: -lastIndex * step },
+              { yPercent: -i * step, duration: 0.6, ease: 'expo.out', overwrite: true },
             );
           }
           lastIndex = i;
@@ -153,7 +154,18 @@ export function useWork(anchor: RefObject<HTMLElement | null>) {
       items.forEach(item => {
         const title = item.querySelector<HTMLElement>('[data-anim="work-title"] a');
         if (!title) return;
-        const split = SplitText.create(title, { type: 'lines', mask: 'lines', aria: 'none' });
+        const split = splitLines(title);
+        if (!split) {
+          gsap.from(title, {
+            opacity: 0,
+            y: 12,
+            duration: d(0.8, mode),
+            ease: 'expo.out',
+            scrollTrigger: once(item.querySelector('[data-anim="work-text"]') ?? item, 'top 75%'),
+            clearProps: 'transform,opacity',
+          });
+          return;
+        }
         gsap.from(split.lines, {
           yPercent: 100,
           duration: d(0.8, mode),
