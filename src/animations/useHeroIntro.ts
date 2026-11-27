@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { useSectionMotion } from './core';
+import { splitLines, useSectionMotion } from './core';
 import { $$, d, gsap, SplitText } from './gsap';
 import { onIntro, releaseIntroGate } from './intro';
 
@@ -85,17 +85,18 @@ export function useHeroIntro(anchor: RefObject<HTMLElement | null>) {
       tl.to(eyebrow, { opacity: 1, y: 0, duration: s(0.6), ease: 'power3.out' }, s(0.1));
 
       if (statement) {
-        const split = SplitText.create(statement, { type: 'lines', mask: 'lines', aria: 'none' });
+        const split = splitLines(statement);
         gsap.set(statement, { opacity: 1 });
-        gsap.set(split.lines, { yPercent: 100 });
+        if (split) gsap.set(split.lines, { yPercent: 100 });
+        else gsap.set(statement, { opacity: 0, y: 16 });
         tl.to(
-          split.lines,
+          split ? split.lines : statement,
           {
             yPercent: 0,
             duration: s(0.9),
             ease: 'expo.out',
-            stagger: mode === 'mobile' ? 0.06 : 0.08,
-            onComplete: () => split.revert(),
+            ...(split ? { stagger: mode === 'mobile' ? 0.06 : 0.08 } : { opacity: 1, y: 0 }),
+            onComplete: () => split?.revert(),
           },
           mode === 'mobile' ? 0.3 : 0.55,
         );

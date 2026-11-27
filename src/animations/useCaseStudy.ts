@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { bracketOpen, fadeGroup, linesReveal, once, useSectionMotion } from './core';
+import { bracketOpen, fadeGroup, linesReveal, once, splitLines, useSectionMotion } from './core';
 import { $$, d, gsap, ScrollTrigger, SplitText } from './gsap';
 import { onIntro, releaseIntroGate } from './intro';
 
@@ -42,9 +42,11 @@ export function useCaseStudy(anchor: RefObject<HTMLElement | null>) {
           gsap.set(split.chars, { yPercent: 110 });
           tl.to(split.chars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: { each: 0.025, from: 'center' } }, 0.1);
         } else {
-          const split = SplitText.create(title, { type: 'lines', mask: 'lines', aria: 'none' });
-          gsap.set(split.lines, { yPercent: 110 });
-          tl.to(split.lines, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06, onComplete: () => split.revert() }, 0.1);
+          const split = splitLines(title);
+          // Rejected split: the title still rises as one block inside its .mask wrapper.
+          const targets = split ? split.lines : title;
+          gsap.set(targets, { yPercent: 110 });
+          tl.to(targets, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06, onComplete: () => split?.revert() }, 0.1);
         }
       }
       tl.to(fades, { opacity: 1, y: 0, duration: d(0.7, mode), ease: 'power3.out', stagger: mode === 'mobile' ? 0.05 : 0.07 }, 0.4);
