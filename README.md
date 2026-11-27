@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MAKEND — Makary Yasser, front-end developer
 
-## Getting Started
+Portfolio of **Makary Yasser** (brand **MAKEND**). A dark, quiet frame in ink and one lavender signal, where each project brings its own world: as you scroll Selected work, the section takes on each site's own palette. The one signature motion is the bracket from the MAKEND mark. Two lilac strokes slide apart to reveal content, the way an element renders between its tags.
 
-First, run the development server:
+Built with Next.js 16, GSAP and Framer Motion, and tuned to stay smooth on a mid-range phone.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Selected work
+
+The four projects are **self-initiated concept sites** with fictional brands.
+
+| # | Project | What it is | Live | Source |
+|---|---|---|---|---|
+| 01 | Lumen Atelier | A slow, light-filled site for an architecture studio | [lumen-atelier-nu-nine.vercel.app](https://lumen-atelier-nu-nine.vercel.app) | [GitHub](https://github.com/makarydev19/lumen-atelier) |
+| 02 | Kōdo Coffee | A product story for a roastery that runs on a heartbeat | [kodo-coffee.vercel.app](https://kodo-coffee.vercel.app) | [GitHub](https://github.com/makarydev19/kodo-coffee) |
+| 03 | NOCTURNE | A loud, kinetic festival site that reacts to you | [nocturne-festival.vercel.app](https://nocturne-festival.vercel.app) | [GitHub](https://github.com/makarydev19/nocturne-festival) |
+| 04 | VANTA | A launch site for an electric hypercar, built entirely in SVG | [vanta-ev.vercel.app](https://vanta-ev.vercel.app) | [GitHub](https://github.com/makarydev19/vanta-ev) |
+
+Each project has a statically generated case study at `/work/<slug>`.
+
+## Stack
+
+- **Next.js 16** (App Router, Turbopack, every route statically prerendered), **React 19**, **TypeScript** (strict)
+- **Tailwind CSS 4**: tokens live in a `@theme` block in `src/app/globals.css`
+- **GSAP 3** with ScrollTrigger, SplitText and `@gsap/react`: scroll and intro choreography
+- **Framer Motion** (`motion/react`, via `LazyMotion`): menu, cursor states, form state changes, nav dot
+- **Lenis**: smooth wheel scrolling, on fine pointers only
+- `next/font` (Archivo, Geist, Geist Mono) and `next/image` (AVIF/WebP)
+
+## Structure
+
+```
+scripts/prepare-media.mjs   one-off sharp pipeline: screenshots → WebP, logo trim, favicons, blur data
+scripts/source/             original logo + portrait PNGs used by the script
+public/brand/               trimmed logos, portrait.webp
+public/projects/<slug>/     desktop.webp, mobile.webp, full.webp | lineup.webp + tickets.webp
+src/
+  app/                      layout (head boot script, fonts, metadata), template (page enter),
+                            page, work/[slug], not-found, opengraph-image, icons
+  animations/               gsap.ts (plugin setup), MotionRoot, SmoothScroll (Lenis),
+                            TransitionLayer / PageEnter / TransitionLink, Preloader, Cursor,
+                            useMagnetic, one hook per section (useHeroIntro, useWork, …), islands.tsx
+  components/
+    layout/                 SiteHeader, MobileMenu, SiteFooter, SkipLink, Logo, PreloaderShell
+    sections/               Hero, About, Work, WorkItem, Toolkit, Services, Contact
+    case/                   CaseStudy, CaseHero, CaseSection, ScrollThrough, CaseParts
+    media/                  ProjectMedia, BrowserFrame, PhoneFrame
+    ui/                     Button, SectionLabel, OutlineHeading, Bracket, Marquee, ContactForm, CopyEmail, Chip, ExternalLink
+    icons/                  tech.tsx (monochrome tech glyphs), arrows.tsx
+  content/                  site.ts (all copy, links, media), types.ts, blur.json (generated)
+  lib/                      motion.ts (easing/duration tokens, media queries), cn.ts, text.tsx
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sections are Server Components that render their final, fully visible state. Each one drops in a tiny client "motion island" that runs its GSAP hook inside a single `gsap.matchMedia()` context with `desktop`, `mobile` and `reduce` branches.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Getting started
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Requires Node 22+.
 
-## Learn More
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm run build        # production build (all routes static)
+npm start            # serve the build
+npm run lint
+npm run typecheck
+```
 
-To learn more about Next.js, take a look at the following resources:
+Set `NEXT_PUBLIC_SITE_URL` (for example `https://makend.dev`) in production so canonical and Open Graph URLs are absolute. On Vercel, the production URL is picked up automatically if the variable is unset.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Regenerating media
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The project screenshots come from the four concept repositories. The PNG sources are not committed.
 
-## Deploy on Vercel
+```bash
+SCREENSHOTS_DIR=/path/to/portfolio npm run media
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The script writes the WebP files to `public/projects/`, trims the logos into `public/brand/`, renders `src/app/icon.png` and `apple-icon.png`, and stores image sizes plus 16×10 blur placeholders in `src/content/blur.json`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Editing content (`src/content/site.ts`)
+
+All copy, links and images live in one typed file.
+
+- **`site.person`**: name, tagline, intro and portrait. `location` and `availability` are `null` by default, and the UI hides anything that is `null`. Setting `location` adds a "Based in" cell to the hero. Setting `availability` changes the contact label to "Open to projects & roles".
+- **`site.social.linkedin`**: `null` hides the LinkedIn link everywhere. Paste a URL to show it.
+- **`site.hero`, `about`, `work`, `toolkit`, `services`, `contact`**: section copy. The contact form posts to `contact.formEndpoint` (Formspree).
+- **`projects`**: one entry per case study, with summary, intro, challenge, approach, highlights (exactly four), stack, palette (used for the colour shift and the case hero band) and links. Media sizes are read from `blur.json`, so after adding a project, add its screenshots to the media script and run it again.
+
+Types live in `src/content/types.ts`. TypeScript flags anything missing.
+
+## Accessibility
+
+- Landmarks, one `h1` per page, sections labelled by their headings, a skip link, and visible lilac focus rings (lilac-ink on the paper panel).
+- The mobile menu is a native `<button>` toggled on click only. The dialog is portalled to `<body>`, traps focus, closes on Esc, a link tap or a route change, makes the page behind it `inert`, and returns focus to the trigger. It was tap-tested 10 out of 10 times on the iPhone 13 and Pixel 7 profiles.
+- **Reduced motion:** no Lenis, preloader, pins, scrubs, splits, marquee motion or cursor. Content renders in its final state, and only short fades remain.
+- **No JavaScript:** everything is visible. The intro gate is a class set by an inline script, with a CSS fail-safe, and the contact form falls back to a native POST.
+- Form fields have visible labels and blur-first validation, errors linked with `aria-describedby`, and live regions for the copy and send states.
+- External links open in a new tab and announce it to screen readers. The Japanese word 鼓動 is marked `lang="ja"`.
+
+## Performance
+
+- Touch devices keep **native scroll**. There are no pins below 1024px, no per-word or per-character scrubs on mobile, and animations use `transform`, `opacity` and one-shot `clip-path` only. There are no grain, blur, backdrop-filter or blend-mode layers. ScrollTrigger runs with `ignoreMobileResize`.
+- The hero LCP is text and is never fully hidden. Images reserve their aspect ratio and use blur placeholders and correct `sizes`. Below-the-fold work images are lazy. The scroll-through captures are pre-optimised and served `unoptimized`.
+- The cursor loads with `next/dynamic` only on fine pointers. Motion uses `LazyMotion`.
+
+## Owner TODOs
+
+- **LinkedIn:** set `site.social.linkedin` in `src/content/site.ts`.
+- **Portrait:** the only portrait is 432×432. Drop a portrait of 1000px or larger into `scripts/source/pp.png` and run `npm run media` to allow a larger treatment.
+- **Logo:** an SVG version of the MAKEND wordmark would be sharper than the trimmed PNG.
+- **Production URL:** set `NEXT_PUBLIC_SITE_URL`.
+- **Lighthouse:** record the measured scores on the deployed URL here.
+
+---
+
+Designed and built by Makary Yasser · © 2026
