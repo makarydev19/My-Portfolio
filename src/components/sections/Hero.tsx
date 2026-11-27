@@ -1,25 +1,126 @@
-import React from 'react';
-import { Spotlight } from '../ui';
+import { HeroMotion } from '@/animations/islands';
+import { ArrowDown } from '@/components/icons/arrows';
+import { Bracket } from '@/components/ui/Bracket';
+import { Button } from '@/components/ui/Button';
+import { site } from '@/content/site';
 
-const Hero = () => {
+/** Hero (DESIGN.md §3.2.1). Renders the final state; HeroMotion animates it. */
+export function Hero() {
+  const { person, hero } = site;
+  const meta = person.location ? [...hero.meta, { label: 'Based in', value: person.location }] : hero.meta;
+  const [first, last] = person.name.split(' ');
+
   return (
-    <section className='relative'>
-      <main className='relative flex h-[80vh] w-full overflow-hidden rounded-md bg-black antialiased md:items-center md:justify-center lg:h-screen'>
-        <Spotlight />
-        <div className='relative z-10 mx-auto my-auto w-full md:pt-20 lg:max-w-6xl lg:p-10'>
-          <h1 className='bg-opacity-50 lg:text-superbig bg-gradient-to-b from-neutral-50 to-neutral-300 bg-clip-text text-center text-2xl text-transparent uppercase'>
-            Transforming Concepts into Seamless User Experiences.
-          </h1>
-          <h2 className='mx-auto mt-4 max-w-xl text-center text-lg font-normal text-neutral-300'>
-            Hi, I&apos;m Makary a Next.js developer building seamless,
-            responsive, and creative websites.
-          </h2>
-        </div>
-      </main>
+    <section
+      id='top'
+      data-motion='hero'
+      aria-label='Introduction'
+      className='relative flex min-h-[max(600px,100svh)] flex-col overflow-hidden lg:min-h-[max(640px,100svh)]'
+    >
+      <HeroMotion />
+      <div
+        aria-hidden='true'
+        data-anim='hero-glow'
+        className='pointer-events-none absolute inset-0 bg-[radial-gradient(24%_30%_at_80%_20%,rgba(203,172,249,0.12),transparent_70%)] lg:bg-[radial-gradient(40%_50%_at_78%_30%,rgba(203,172,249,0.12),transparent_70%)]'
+      />
 
-      {/* Black shadow overlay at the bottom */}
+      <div className='grid-site relative pt-24 lg:pt-[120px]'>
+        <p data-intro data-anim='hero-eyebrow' className='t-mono col-span-full text-mute lg:col-span-6'>
+          {hero.eyebrow}
+        </p>
+
+        <h1
+          aria-label={`${person.name}, front-end developer`}
+          className='t-mega col-span-full mt-8 lg:mt-12'
+          data-anim='hero-name'
+        >
+          <span className='name block' data-anim='hero-name-wrap'>
+            <span className='flex items-center'>
+              <span data-anim='hero-bo-wrap' className='mr-[0.12em] block shrink-0 lg:-ml-[0.34em] lg:mr-0 lg:w-[0.34em]'>
+                <span data-intro data-anim='hero-bo' className='block'>
+                  <Bracket side='open' className='h-[0.58em] w-auto text-lilac lg:h-[0.6em]' />
+                </span>
+              </span>
+              <span className='mask'>
+                <span data-intro data-anim='hero-line' className='block'>
+                  {first}
+                </span>
+              </span>
+            </span>{' '}
+            <span className='flex items-center justify-end'>
+              <span className='mask'>
+                <span data-intro data-anim='hero-line' className='block'>
+                  {last}
+                </span>
+              </span>
+              <span data-anim='hero-bc-wrap' className='ml-[0.12em] block shrink-0 lg:ml-[0.1em]'>
+                <span data-intro data-anim='hero-bc' className='block'>
+                  <Bracket side='close' className='h-[0.58em] w-auto text-lilac lg:h-[0.6em]' />
+                </span>
+              </span>
+            </span>
+          </span>
+          <span className='sr-only'>, front-end developer</span>
+        </h1>
+
+        <p
+          data-intro
+          data-anim='hero-statement'
+          className='t-h2 col-span-full mt-8 text-bone md:col-span-6 lg:mt-16 lg:col-span-6'
+        >
+          {person.tagline}
+        </p>
+
+        <div className='col-span-full mt-4 md:col-span-6 lg:col-span-4 lg:col-start-8 lg:mt-16'>
+          <p data-intro data-anim='hero-intro' className='t-body-l measure text-mute'>
+            {person.intro}
+          </p>
+          <div className='mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-6'>
+            <span data-intro data-anim='hero-cta' className='block'>
+              <Button
+                href={hero.ctas.primary.href}
+                magnetic
+                size='l'
+                className='w-full sm:w-auto'
+                icon={<ArrowDown />}
+              >
+                {hero.ctas.primary.label}
+              </Button>
+            </span>
+            <span data-intro data-anim='hero-cta' className='block text-center'>
+              <Button href={hero.ctas.secondary.href} variant='text' className='text-bone'>
+                {hero.ctas.secondary.label}
+              </Button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className='grid-site relative mt-auto pt-12 pb-[max(24px,env(safe-area-inset-bottom))] lg:pb-10'>
+        <div
+          data-intro
+          data-anim='hero-meta-line'
+          aria-hidden='true'
+          className='col-span-full h-px origin-left bg-line'
+        />
+        <dl className='col-span-full grid grid-cols-2 gap-x-4 gap-y-4 pt-4 lg:col-span-9 lg:grid-cols-3 lg:gap-x-6'>
+          {meta.map(cell => (
+            <div key={cell.label} data-intro data-anim='hero-meta'>
+              <dt className='t-mono-s text-mute'>{cell.label}</dt>
+              <dd className='mt-1 text-[15px] text-bone'>{cell.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div
+          aria-hidden='true'
+          className='hidden lg:col-span-3 lg:col-start-10 lg:row-start-2 lg:flex lg:items-end lg:justify-end lg:gap-3 lg:pt-4'
+        >
+          <span className='t-mono-s text-mute'>Scroll</span>
+          <span className='relative block h-10 w-px overflow-hidden bg-line'>
+            <span className='animate-scroll-cue absolute top-0 left-0 block h-3 w-px bg-lilac' />
+          </span>
+        </div>
+      </div>
     </section>
   );
-};
-
-export default Hero;
+}
