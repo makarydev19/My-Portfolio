@@ -1,0 +1,132 @@
+'use client';
+
+import type { RefObject } from 'react';
+import { useSectionMotion } from './core';
+import { $$, d, gsap, SplitText } from './gsap';
+import { onIntro, releaseIntroGate } from './intro';
+
+/**
+ * Hero intro + scroll-out (DESIGN.md §5.2).
+ * Start states are set here, then html.intro-pending is released. The timeline plays when the
+ * intro fires (preloader / transition reveal / plain load), with a 2.5s fail-safe.
+ */
+export function useHeroIntro(anchor: RefObject<HTMLElement | null>) {
+  useSectionMotion(anchor, (root, { mode, later, alive }) => {
+    if (mode === 'reduce') {
+      releaseIntroGate();
+      return;
+    }
+    const q = (s: string) => root.querySelector<HTMLElement>(`[data-anim="${s}"]`);
+    const eyebrow = q('hero-eyebrow');
+    const lines = $$<HTMLElement>(root, '[data-anim="hero-line"]');
+    const bo = q('hero-bo');
+    const bc = q('hero-bc');
+    const statement = q('hero-statement');
+    const intro = q('hero-intro');
+    const ctas = $$<HTMLElement>(root, '[data-anim="hero-cta"]');
+    const metaLine = q('hero-meta-line');
+    const metas = $$<HTMLElement>(root, '[data-anim="hero-meta"]');
+    const nameWrap = q('hero-name-wrap');
+
+    // Everything that does not depend on font metrics is hidden right away.
+    gsap.set(eyebrow, { opacity: 0, y: 12 });
+    gsap.set([intro, ...ctas], { opacity: 0, y: 16 });
+    gsap.set(metaLine, { scaleX: 0, transformOrigin: 'left center' });
+    gsap.set(metas, { opacity: 0, y: 10 });
+    gsap.set([bo, bc], { opacity: 0 });
+    gsap.set(lines, mode === 'mobile' ? { yPercent: 110 } : { opacity: 0 });
+    gsap.set(statement, { opacity: 0 });
+    releaseIntroGate();
+
+    let played = false;
+    let off = () => {};
+    let failsafe = 0;
+
+    later(() => {
+      const tl = gsap.timeline({ paused: true });
+      const s = (t: number) => d(t, mode);
+
+      if (mode === 'desktop' && nameWrap && bo && bc) {
+        const splits = lines.map(l => SplitText.create(l, { type: 'chars', aria: 'none' }));
+        const chars = splits.flatMap(sp => sp.chars);
+        gsap.set(chars, { yPercent: 110 });
+        gsap.set(lines, { opacity: 1 });
+        // Brackets start together at the horizontal centre of the name block.
+        const centre = () => {
+          const r = nameWrap.getBoundingClientRect();
+          return r.left + r.width / 2;
+        };
+        const offset = (el: HTMLElement) => {
+          const r = el.getBoundingClientRect();
+          return centre() - (r.left + r.width / 2);
+        };
+        const boX = offset(bo);
+        const bcX = offset(bc);
+        gsap.set(bo, { x: boX });
+        gsap.set(bc, { x: bcX });
+        tl.to([bo, bc], { opacity: 1, duration: 0.2, ease: 'none' }, 0)
+          .to([bo, bc], { x: 0, duration: 1, ease: 'expo.out' }, 0.05)
+          .to(
+            chars,
+            { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: { each: 0.025, from: 'center' } },
+            0.15,
+          );
+      } else {
+        gsap.set(lines, { opacity: 1 });
+        gsap.set(bo, { x: -24 });
+        gsap.set(bc, { x: 24 });
+        tl.to([bo, bc], { opacity: 1, x: 0, duration: s(0.8), ease: 'expo.out' }, 0).to(
+          lines,
+          { yPercent: 0, duration: s(0.9), ease: 'expo.out', stagger: 0.06 },
+          0.1,
+        );
+      }
+
+      tl.to(eyebrow, { opacity: 1, y: 0, duration: s(0.6), ease: 'power3.out' }, s(0.1));
+
+      if (statement) {
+        const split = SplitText.create(statement, { type: 'lines', mask: 'lines', aria: 'none' });
+        gsap.set(statement, { opacity: 1 });
+        gsap.set(split.lines, { yPercent: 100 });
+        tl.to(
+          split.lines,
+          {
+            yPercent: 0,
+            duration: s(0.9),
+            ease: 'expo.out',
+            stagger: mode === 'mobile' ? 0.06 : 0.08,
+            onComplete: () => split.revert(),
+          },
+          mode === 'mobile' ? 0.3 : 0.55,
+        );
+      }
+      tl.to([intro, ...ctas], { opacity: 1, y: 0, duration: s(0.7), ease: 'power3.out', stagger: mode === 'mobile' ? 0.06 : 0.07 }, mode === 'mobile' ? 0.4 : 0.75)
+        .to(metaLine, { scaleX: 1, duration: s(0.9), ease: 'expo.out' }, mode === 'mobile' ? 0.45 : 0.85)
+        .to(metas, { opacity: 1, y: 0, duration: s(0.6), ease: 'power3.out', stagger: mode === 'mobile' ? 0.05 : 0.07 }, mode === 'mobile' ? 0.5 : 0.95)
+        .add(() => gsap.set([eyebrow, intro, ...ctas, metas], { clearProps: 'transform' }));
+
+      const play = () => {
+        if (played || !alive()) return;
+        played = true;
+        window.clearTimeout(failsafe);
+        tl.play();
+      };
+      off = onIntro(play);
+      failsafe = window.setTimeout(play, 2500);
+    });
+
+    // Scroll-out (desktop only): transform-only scrub.
+    if (mode === 'desktop') {
+      const st = { trigger: root, start: 'top top', end: 'bottom top', scrub: 0.6 };
+      gsap.to(nameWrap, { yPercent: -12, ease: 'none', scrollTrigger: st });
+      gsap.to(q('hero-bo-wrap'), { x: -40, ease: 'none', scrollTrigger: st });
+      gsap.to(q('hero-bc-wrap'), { x: 40, ease: 'none', scrollTrigger: st });
+      gsap.to(q('hero-glow'), { yPercent: 20, ease: 'none', scrollTrigger: st });
+    }
+
+    return () => {
+      off();
+      window.clearTimeout(failsafe);
+    };
+  });
+}
