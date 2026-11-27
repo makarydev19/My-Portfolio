@@ -13,7 +13,17 @@ export function useWork(anchor: RefObject<HTMLElement | null>) {
     const cleanups: (() => void)[] = [];
 
     // ── A. Colour shift (all modes; instant under reduced motion) ──
+    // The background crossfades between stacked, viewport-sized layers (opacity only, so it
+    // stays on the compositor). Text colours (--w-* vars) switch once, mid-fade, instead of
+    // being tweened per frame: a per-frame inherited-variable tween re-styles the whole
+    // section on every frame, which costs long tasks on a throttled phone.
+    const layers = $$<HTMLElement>(root, '[data-work-layer]');
+    let current = '';
+    let switchCall: gsap.core.Tween | null = null;
     const setTheme = (item: HTMLElement | null) => {
+      const key = item?.dataset.workItem ?? 'ink';
+      if (key === current) return;
+      current = key;
       const vars = item
         ? {
             '--w-bg': item.dataset.bg,
@@ -22,7 +32,13 @@ export function useWork(anchor: RefObject<HTMLElement | null>) {
             '--w-accent': item.dataset.accent,
           }
         : INK;
-      gsap.to(root, { ...vars, duration: mode === 'reduce' ? 0 : 0.6, ease: 'power3.out', overwrite: true });
+      const dur = mode === 'reduce' ? 0 : 0.6;
+      layers.forEach(l =>
+        gsap.to(l, { opacity: l.dataset.workLayer === key ? 1 : 0, duration: dur, ease: 'power3.out', overwrite: true }),
+      );
+      switchCall?.kill();
+      if (dur === 0) gsap.set(root, vars);
+      else switchCall = gsap.delayedCall(0.18, () => gsap.set(root, vars));
     };
     let lastIndex = 0;
     items.forEach((item, i) => {
@@ -52,7 +68,11 @@ export function useWork(anchor: RefObject<HTMLElement | null>) {
       onEnter: () => setTheme(null),
       onLeaveBack: () => setTheme(items[items.length - 1] ?? null),
     });
-    cleanups.push(() => gsap.set(root, { clearProps: '--w-bg,--w-fg,--w-muted,--w-accent' }));
+    cleanups.push(() => {
+      switchCall?.kill();
+      gsap.set(root, { clearProps: '--w-bg,--w-fg,--w-muted,--w-accent' });
+      gsap.set(layers, { clearProps: 'opacity' });
+    });
 
     if (mode === 'reduce') return () => cleanups.forEach(fn => fn());
 

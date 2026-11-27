@@ -350,7 +350,7 @@
 
   /* ── Work (§3.2.3) ── */
   .work {
-    background-color: var(--w-bg);
+    background-color: var(--color-ink);
     color: var(--w-fg);
   }
   .w-muted {

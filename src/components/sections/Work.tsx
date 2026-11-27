@@ -5,13 +5,28 @@ import { projects, site } from '@/content/site';
 import { WorkItem } from './WorkItem';
 
 /**
- * Selected work, the chameleon section (DESIGN.md §3.2.3). Background/text colours come from
- * --w-* variables on #work, tweened per project by useWork. Defaults: ink / bone / mute / lilac.
+ * Selected work, the chameleon section (DESIGN.md §3.2.3). Text colours come from --w-* variables
+ * on #work; the background crossfades between per-project layers. Both are driven by useWork.
+ * Defaults: ink / bone / mute / lilac.
  */
 export function Work() {
   return (
-    <section id='work' data-motion='work' aria-labelledby='work-heading' className='work section-y'>
+    <section id='work' data-motion='work' aria-labelledby='work-heading' className='work relative isolate section-y'>
       <WorkMotion />
+      {/* Background layers for the colour shift: a viewport-sized sticky stack, crossfaded by opacity. */}
+      <div aria-hidden='true' className='pointer-events-none absolute inset-0 -z-10'>
+        <div className='sticky top-0 h-lvh w-full'>
+          <div data-work-layer='ink' className='absolute inset-0 bg-ink' />
+          {projects.map(p => (
+            <div
+              key={p.slug}
+              data-work-layer={p.slug}
+              className='absolute inset-0 opacity-0'
+              style={{ backgroundColor: p.palette.bg }}
+            />
+          ))}
+        </div>
+      </div>
       <div className='grid-site'>
         <div className='col-span-full'>
           <SectionLabel index='02' title='Selected work' meta={site.work.meta} tone='work' />
