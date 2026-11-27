@@ -1,16 +1,14 @@
-import type { NextConfig } from 'next'
+import type { NextConfig } from 'next';
 
+// `cacheComponents` stays off: it keeps visited routes mounted inside <Activity>, which would
+// duplicate #main and leave GSAP ScrollTriggers alive on hidden pages. Every route is static.
 const nextConfig: NextConfig = {
   devIndicators: false,
-  /* config options here */
+  poweredByHeader: false,
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'www.flaticon.com'
-      }
-    ]
-  }
-}
+    formats: ['image/avif', 'image/webp'],
+    qualities: [70, 80],
+  },
+};
 
-export default nextConfig
+export default nextConfig;
