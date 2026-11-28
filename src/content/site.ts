@@ -276,69 +276,8 @@ export const projects: Project[] = [
     ),
   },
   {
-    slug: 'lumen-atelier',
-    index: '02',
-    title: 'Lumen Atelier',
-    category: 'Architecture studio',
-    year: '2026',
-    type: 'Concept project',
-    role: 'Design & front-end development',
-    host: 'lumen-atelier-nu-nine.vercel.app',
-    summary: 'A slow, light-filled site for an architecture studio, where every image opens like a window.',
-    intro:
-      'Lumen Atelier is a fictional architecture and interiors studio that designs with daylight. The site is paced like a walk through one of its buildings: warm plaster tones, deep shadow, one terracotta accent and heavy, expo-eased motion. Nothing bounces and nothing spins.',
-    challenge:
-      'Luxury studios live on imagery, but heavy galleries are slow and look generic. I wanted a sense of space and slowness without the site feeling sluggish, and type that carries as much atmosphere as the pictures. Every visual had to be original SVG, with no stock photography.',
-    approach:
-      'I paired Instrument Serif with Hanken Grotesk on a warm off-white and kept terracotta for the one word in each headline that matters. Every image sits in an arched frame that opens with a clip-path reveal. The archive runs on a pinned horizontal track on wider screens and falls back to a native scroll row on phones, so the page stays short and the gallery feels like a corridor.',
-    mobileNote: 'On phones the horizontal pin becomes a native swipe row and the cursor effects switch off.',
-    highlightsLabel: 'Motion',
-    highlights: [
-      {
-        title: 'Preloader to curtain',
-        body: 'A 00–100 counter holds until the fonts are ready, then the panel wipes away into the hero. It plays once per session.',
-        tag: 'GSAP timeline',
-      },
-      {
-        title: 'Arched window reveals',
-        body: 'Arches open with a clip-path while the image settles from 1.25× scale, with inner parallax for depth.',
-        tag: 'Clip-path',
-      },
-      {
-        title: 'Word-by-word philosophy',
-        body: 'The studio statement brightens word by word as you scroll, and the accent words warm to terracotta.',
-        tag: 'SplitText',
-      },
-      {
-        title: 'Pinned horizontal gallery',
-        body: 'Vertical scroll drives five projects sideways, with a progress bar and a rolling 01–05 counter.',
-        tag: 'Pin + scrub',
-      },
-    ],
-    stack: ['Next.js 16', 'TypeScript', 'Tailwind CSS 4', 'GSAP', 'ScrollTrigger', 'SplitText', 'Framer Motion', 'Lenis'],
-    fonts: 'Instrument Serif + Hanken Grotesk',
-    palette: {
-      bg: '#F3EEE6',
-      fg: '#1C1A18',
-      muted: '#5C564E',
-      accent: '#B4532F',
-      accentText: '#9A4426',
-      swatches: ['#F3EEE6', '#E7DFD2', '#1C1A18', '#B4532F'],
-    },
-    links: {
-      live: 'https://lumen-atelier-nu-nine.vercel.app',
-      source: 'https://github.com/makarydev19/lumen-atelier',
-    },
-    media: projectMedia(
-      'lumen-atelier',
-      'Lumen Atelier',
-      'serif headline "Rooms that hold the light." beside an arched window illustration.',
-      'serif headline "Rooms that hold the light." above an arched window illustration.',
-    ),
-  },
-  {
     slug: 'kodo-coffee',
-    index: '03',
+    index: '02',
     title: 'Kōdo Coffee',
     category: 'Coffee e-commerce',
     year: '2026',
@@ -403,6 +342,67 @@ export const projects: Project[] = [
       'Kōdo Coffee',
       '"Coffee with a pulse." headline, an orange heartbeat line and a Heartbeat Espresso bag.',
       '"Coffee with a pulse." headline above a Heartbeat Espresso bag crossed by an orange heartbeat line.',
+    ),
+  },
+  {
+    slug: 'lumen-atelier',
+    index: '03',
+    title: 'Lumen Atelier',
+    category: 'Architecture studio',
+    year: '2026',
+    type: 'Concept project',
+    role: 'Design & front-end development',
+    host: 'lumen-atelier-nu-nine.vercel.app',
+    summary: 'A slow, light-filled site for an architecture studio, where every image opens like a window.',
+    intro:
+      'Lumen Atelier is a fictional architecture and interiors studio that designs with daylight. The site is paced like a walk through one of its buildings: warm plaster tones, deep shadow, one terracotta accent and heavy, expo-eased motion. Nothing bounces and nothing spins.',
+    challenge:
+      'Luxury studios live on imagery, but heavy galleries are slow and look generic. I wanted a sense of space and slowness without the site feeling sluggish, and type that carries as much atmosphere as the pictures. Every visual had to be original SVG, with no stock photography.',
+    approach:
+      'I paired Instrument Serif with Hanken Grotesk on a warm off-white and kept terracotta for the one word in each headline that matters. Every image sits in an arched frame that opens with a clip-path reveal. The archive runs on a pinned horizontal track on wider screens and falls back to a native scroll row on phones, so the page stays short and the gallery feels like a corridor.',
+    mobileNote: 'On phones the horizontal pin becomes a native swipe row and the cursor effects switch off.',
+    highlightsLabel: 'Motion',
+    highlights: [
+      {
+        title: 'Preloader to curtain',
+        body: 'A 00–100 counter holds until the fonts are ready, then the panel wipes away into the hero. It plays once per session.',
+        tag: 'GSAP timeline',
+      },
+      {
+        title: 'Arched window reveals',
+        body: 'Arches open with a clip-path while the image settles from 1.25× scale, with inner parallax for depth.',
+        tag: 'Clip-path',
+      },
+      {
+        title: 'Word-by-word philosophy',
+        body: 'The studio statement brightens word by word as you scroll, and the accent words warm to terracotta.',
+        tag: 'SplitText',
+      },
+      {
+        title: 'Pinned horizontal gallery',
+        body: 'Vertical scroll drives five projects sideways, with a progress bar and a rolling 01–05 counter.',
+        tag: 'Pin + scrub',
+      },
+    ],
+    stack: ['Next.js 16', 'TypeScript', 'Tailwind CSS 4', 'GSAP', 'ScrollTrigger', 'SplitText', 'Framer Motion', 'Lenis'],
+    fonts: 'Instrument Serif + Hanken Grotesk',
+    palette: {
+      bg: '#F3EEE6',
+      fg: '#1C1A18',
+      muted: '#5C564E',
+      accent: '#B4532F',
+      accentText: '#9A4426',
+      swatches: ['#F3EEE6', '#E7DFD2', '#1C1A18', '#B4532F'],
+    },
+    links: {
+      live: 'https://lumen-atelier-nu-nine.vercel.app',
+      source: 'https://github.com/makarydev19/lumen-atelier',
+    },
+    media: projectMedia(
+      'lumen-atelier',
+      'Lumen Atelier',
+      'serif headline "Rooms that hold the light." beside an arched window illustration.',
+      'serif headline "Rooms that hold the light." above an arched window illustration.',
     ),
   },
   {

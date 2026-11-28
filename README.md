@@ -17,8 +17,8 @@ Built with Next.js 16, GSAP and Framer Motion, and tuned to stay smooth on a mid
 | # | Project | Type | What it is | Live | Source |
 |---|---|---|---|---|---|
 | 01 | MCC | Client | The website of Modern Construction Company, with a project portfolio run from Sanity | [mcc-egy.com](https://mcc-egy.com/) | [GitHub](https://github.com/makarydev19/MCC) |
-| 02 | Lumen Atelier | Concept | A slow, light-filled site for an architecture studio | [lumen-atelier-nu-nine.vercel.app](https://lumen-atelier-nu-nine.vercel.app) | [GitHub](https://github.com/makarydev19/lumen-atelier) |
-| 03 | Kōdo Coffee | Concept | A product story for a roastery that runs on a heartbeat | [kodo-coffee.vercel.app](https://kodo-coffee.vercel.app) | [GitHub](https://github.com/makarydev19/kodo-coffee) |
+| 02 | Kōdo Coffee | Concept | A product story for a roastery that runs on a heartbeat | [kodo-coffee.vercel.app](https://kodo-coffee.vercel.app) | [GitHub](https://github.com/makarydev19/kodo-coffee) |
+| 03 | Lumen Atelier | Concept | A slow, light-filled site for an architecture studio | [lumen-atelier-nu-nine.vercel.app](https://lumen-atelier-nu-nine.vercel.app) | [GitHub](https://github.com/makarydev19/lumen-atelier) |
 | 04 | NOCTURNE | Concept | A loud, kinetic festival site that reacts to you | [nocturne-festival.vercel.app](https://nocturne-festival.vercel.app) | [GitHub](https://github.com/makarydev19/nocturne-festival) |
 | 05 | VANTA | Concept | A launch site for an electric hypercar, built entirely in SVG | [vanta-ev.vercel.app](https://vanta-ev.vercel.app) | [GitHub](https://github.com/makarydev19/vanta-ev) |
 | 06 | INDEX | Concept | A typographic developer-portfolio template with curtain page transitions | [index-portfolio-theta.vercel.app](https://index-portfolio-theta.vercel.app) | [GitHub](https://github.com/makarydev19/index-portfolio) |
