@@ -11,6 +11,7 @@ import { ExternalLink } from '../ui/ExternalLink';
 import { Logo } from './Logo';
 
 const OUT_EXPO = bezier('outExpo');
+const IN_OUT = bezier('inOutQuart');
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const MENU_LINKS = [
@@ -121,25 +122,34 @@ export function MobileMenu({
         exit: { opacity: 0, transition: { duration: 0.15 } },
       }
     : {
-        hidden: { opacity: 0, y: '-4%' },
+        // Curtain wipe (same behaviour as the INDEX site): the panel is revealed top → bottom,
+        // then wiped away upwards on close. clip-path also clips hit-testing, so the hidden part
+        // never swallows taps.
+        hidden: { clipPath: 'inset(0% 0% 100% 0%)' },
         shown: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.35, ease: OUT_EXPO, staggerChildren: 0.05, delayChildren: 0.08 },
+          clipPath: 'inset(0% 0% 0% 0%)',
+          transition: { duration: 0.7, ease: IN_OUT, staggerChildren: 0.06, delayChildren: 0.25 },
         },
-        exit: { opacity: 0, y: '-2%', transition: { duration: 0.2, ease: OUT_EXPO } },
+        exit: { clipPath: 'inset(100% 0% 0% 0%)', transition: { duration: 0.6, ease: IN_OUT } },
       };
+  // Link labels rise out of an overflow-hidden mask once the curtain is mostly down.
   const item: Variants = reduced
     ? { hidden: { opacity: 1 }, shown: { opacity: 1 } }
     : {
-        hidden: { opacity: 0, y: 24 },
-        shown: { opacity: 1, y: 0, transition: { duration: 0.45, ease: OUT_EXPO } },
+        hidden: { y: '110%' },
+        shown: { y: '0%', transition: { duration: 0.7, ease: OUT_EXPO } },
       };
   const index: Variants = reduced
     ? { hidden: { opacity: 1 }, shown: { opacity: 1 } }
     : {
         hidden: { opacity: 0, y: 12 },
-        shown: { opacity: 1, y: 0, transition: { duration: 0.45, ease: OUT_EXPO, delay: 0.04 } },
+        shown: { opacity: 1, y: 0, transition: { duration: 0.5, ease: OUT_EXPO, delay: 0.05 } },
+      };
+  const footer: Variants = reduced
+    ? { hidden: { opacity: 1 }, shown: { opacity: 1 } }
+    : {
+        hidden: { opacity: 0 },
+        shown: { opacity: 1, transition: { duration: 0.5, delay: 0.25 } },
       };
 
   const onHome = pathname === '/';
@@ -188,13 +198,15 @@ export function MobileMenu({
                     <m.span variants={index} className='t-mono w-7 shrink-0 pt-[0.35em] text-lilac'>
                       {n}
                     </m.span>
-                    <m.span
-                      variants={item}
-                      className='t-display block'
-                      style={{ fontSize: 'clamp(2.5rem, 10vw, 4rem)', lineHeight: 1 }}
-                    >
-                      {l.label}
-                    </m.span>
+                    <span className='block overflow-hidden pb-[0.08em]'>
+                      <m.span
+                        variants={item}
+                        className='t-display block will-change-transform'
+                        style={{ fontSize: 'clamp(2.5rem, 10vw, 4rem)', lineHeight: 1 }}
+                      >
+                        {l.label}
+                      </m.span>
+                    </span>
                   </>
                 );
                 const cls = 'flex min-h-14 items-start gap-4 py-2.5 touch-manipulation';
@@ -235,7 +247,7 @@ export function MobileMenu({
               })}
             </ol>
 
-            <m.div variants={item} className='mt-10 flex flex-col gap-5'>
+            <m.div variants={footer} className='mt-10 flex flex-col gap-5'>
               <a
                 href={`mailto:${site.contact.emailPrimary}`}
                 className='t-h3 inline-flex min-h-11 items-center self-start break-all'
