@@ -27,6 +27,8 @@ export function useHeroIntro(anchor: RefObject<HTMLElement | null>) {
     const metaLine = q('hero-meta-line');
     const metas = $$<HTMLElement>(root, '[data-anim="hero-meta"]');
     const nameWrap = q('hero-name-wrap');
+    const pill = q('hero-portrait');
+    const pillInner = q('hero-portrait-inner');
 
     // Everything that does not depend on font metrics is hidden right away.
     gsap.set(eyebrow, { opacity: 0, y: 12 });
@@ -36,11 +38,18 @@ export function useHeroIntro(anchor: RefObject<HTMLElement | null>) {
     gsap.set([bo, bc], { opacity: 0 });
     gsap.set(lines, mode === 'mobile' ? { yPercent: 110 } : { opacity: 0 });
     gsap.set(statement, { opacity: 0 });
+    // Portrait: the bracket gesture. A zero-width pill at its own centre that opens outward.
+    // Geometry-free (percent insets), so it is safe before fonts load. clip-path + transform only.
+    const PILL_CLOSED = 'inset(0% 50% 0% 50% round 999px)';
+    const PILL_OPEN = 'inset(0% 0% 0% 0% round 999px)';
+    gsap.set(pill, { clipPath: PILL_CLOSED });
+    gsap.set(pillInner, { scale: 1.3 });
     releaseIntroGate();
 
     let played = false;
     let off = () => {};
     let failsafe = 0;
+    let cleanupPointer = () => {};
 
     later(() => {
       const tl = gsap.timeline({ paused: true });
@@ -106,11 +115,39 @@ export function useHeroIntro(anchor: RefObject<HTMLElement | null>) {
         .to(metas, { opacity: 1, y: 0, duration: s(0.6), ease: 'power3.out', stagger: mode === 'mobile' ? 0.05 : 0.07 }, mode === 'mobile' ? 0.5 : 0.95)
         .add(() => gsap.set([eyebrow, intro, ...ctas, metas], { clearProps: 'transform' }));
 
+      // The portrait opens on its own small timeline, a beat after the name starts rising, and
+      // only once the photo is decoded (capped), so a slow network never shows a half-painted
+      // image sliding open. If the cap is hit it opens over the blur placeholder.
+      const pillAt = mode === 'desktop' ? 0.3 : 0.15;
+      const pillTl = gsap
+        .timeline({ paused: true })
+        // fromTo with both strings spelled out: a plain .to() would read the computed start value,
+        // which the browser serialises shortened ("inset(0% 50% round 999px)"), and GSAP would
+        // then pair the numbers wrongly (the radius tweening into the bottom inset).
+        .fromTo(
+          pill,
+          { clipPath: PILL_CLOSED },
+          { clipPath: PILL_OPEN, duration: s(1.1), ease: 'expo.out', clearProps: 'clipPath' },
+          0,
+        )
+        .to(pillInner, { scale: 1, duration: s(1.5), ease: 'expo.out' }, 0);
+      const img = pill?.querySelector('img');
+      const photoReady = (): Promise<unknown> =>
+        !img || (img.complete && img.naturalWidth > 0)
+          ? Promise.resolve()
+          : Promise.race([img.decode().catch(() => {}), new Promise(r => window.setTimeout(r, 700))]);
+
       const play = () => {
         if (played || !alive()) return;
         played = true;
         window.clearTimeout(failsafe);
         tl.play();
+        photoReady().then(() => {
+          if (!alive()) return;
+          gsap.delayedCall(Math.max(0, pillAt - tl.time()), () => {
+            if (alive()) pillTl.play();
+          });
+        });
       };
       off = onIntro(play);
       failsafe = window.setTimeout(play, 2500);
@@ -123,9 +160,51 @@ export function useHeroIntro(anchor: RefObject<HTMLElement | null>) {
       gsap.to(q('hero-bo-wrap'), { x: -40, ease: 'none', scrollTrigger: st });
       gsap.to(q('hero-bc-wrap'), { x: 40, ease: 'none', scrollTrigger: st });
       gsap.to(q('hero-glow'), { yPercent: 20, ease: 'none', scrollTrigger: st });
+      // The photo drifts inside its pill as the hero leaves (the img is pre-scaled in CSS).
+      gsap.to(pillInner, { yPercent: 7, ease: 'none', scrollTrigger: st });
+
+      // Fine pointers: a little depth. The photo follows the pointer inside the pill while the
+      // pill itself leans the other way. Two quickTo setters, transform only, no layout reads
+      // per frame (the hero rect is measured on enter and resize).
+      if (pill && pillInner) {
+        const imgX = gsap.quickTo(pillInner, 'x', { duration: 0.9, ease: 'power3.out' });
+        const imgY = gsap.quickTo(pillInner, 'y', { duration: 0.9, ease: 'power3.out' });
+        const pillX = gsap.quickTo(pill, 'x', { duration: 1.1, ease: 'power3.out' });
+        const pillY = gsap.quickTo(pill, 'y', { duration: 1.1, ease: 'power3.out' });
+        let rect = root.getBoundingClientRect();
+        const measure = () => (rect = root.getBoundingClientRect());
+        const move = (e: PointerEvent) => {
+          if (e.pointerType !== 'mouse') return;
+          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          imgX(nx * 9);
+          imgY(ny * 7);
+          pillX(nx * -4);
+          pillY(ny * -3);
+        };
+        const leave = () => {
+          imgX(0);
+          imgY(0);
+          pillX(0);
+          pillY(0);
+        };
+        root.addEventListener('pointerenter', measure);
+        root.addEventListener('pointermove', move);
+        root.addEventListener('pointerleave', leave);
+        window.addEventListener('resize', measure);
+        const prev = cleanupPointer;
+        cleanupPointer = () => {
+          prev();
+          root.removeEventListener('pointerenter', measure);
+          root.removeEventListener('pointermove', move);
+          root.removeEventListener('pointerleave', leave);
+          window.removeEventListener('resize', measure);
+        };
+      }
     }
 
     return () => {
+      cleanupPointer();
       off();
       window.clearTimeout(failsafe);
     };

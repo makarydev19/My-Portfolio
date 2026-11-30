@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { HeroMotion } from '@/animations/islands';
 import { ArrowDown } from '@/components/icons/arrows';
 import { Bracket } from '@/components/ui/Bracket';
@@ -29,39 +30,64 @@ export function Hero() {
           {hero.eyebrow}
         </p>
 
-        <h1
-          aria-label={`${person.name}, front-end developer`}
-          className='t-mega col-span-full mt-8 lg:mt-12'
-          data-anim='hero-name'
-        >
-          <span className='name block' data-anim='hero-name-wrap'>
-            <span className='flex items-center'>
-              <span data-anim='hero-bo-wrap' className='mr-[0.12em] block shrink-0 lg:-ml-[0.34em] lg:mr-0 lg:w-[0.34em]'>
-                <span data-intro data-anim='hero-bo' className='block'>
-                  <Bracket side='open' className='h-[0.58em] w-auto text-lilac lg:h-[0.6em]' />
-                </span>
+        {/*
+          The lockup: < MAKARY (portrait) >. Everything sits between the brackets. The h1 carries
+          the full name for search and screen readers ("Makary Yasser, front-end developer"); only
+          the first name is displayed. The portrait is a sibling of the h1 so its alt text is not
+          read as part of the heading. Sizes are in em of the lockup, so the whole row scales as one
+          and always fits the content width (see .hero-lockup in globals.css).
+        */}
+        <div className='hero-lockup-box col-span-full mt-8 lg:mt-12'>
+          <div className='hero-lockup' data-anim='hero-name-wrap'>
+            <span data-anim='hero-bo-wrap' className='hero-bo block shrink-0'>
+              <span data-intro data-anim='hero-bo' className='block'>
+                <Bracket side='open' className='h-[0.6em] w-auto text-lilac' />
               </span>
+            </span>
+            <h1 className='t-mega hero-name' data-anim='hero-name'>
               <span className='mask'>
                 <span data-intro data-anim='hero-line' className='block'>
                   {first}
                 </span>
               </span>
-            </span>{' '}
-            <span className='flex items-center justify-end'>
-              <span className='mask'>
-                <span data-intro data-anim='hero-line' className='block'>
-                  {last}
-                </span>
+              <span className='sr-only'>
+                {' '}
+                {last}, front-end developer
               </span>
-              <span data-anim='hero-bc-wrap' className='ml-[0.12em] block shrink-0 lg:ml-[0.1em]'>
-                <span data-intro data-anim='hero-bc' className='block'>
-                  <Bracket side='close' className='h-[0.58em] w-auto text-lilac lg:h-[0.6em]' />
+            </h1>
+            <span data-anim='hero-portrait-wrap' className='hero-portrait block shrink-0'>
+              <span
+                data-intro
+                data-anim='hero-portrait'
+                className='relative block size-full overflow-hidden rounded-full bg-ink-2'
+              >
+                <span data-anim='hero-portrait-inner' className='absolute inset-0 block'>
+                  <Image
+                    src={person.portrait.src}
+                    alt={person.portrait.alt}
+                    fill
+                    preload
+                    fetchPriority='high'
+                    placeholder='blur'
+                    blurDataURL={person.portrait.blurDataURL}
+                    sizes='(min-width:1024px) 20vw, 22vw'
+                    quality={80}
+                    className='origin-[48%_44%] scale-[1.3] object-cover object-[46%_38%] md:scale-[1.14]'
+                  />
                 </span>
+                <span
+                  aria-hidden='true'
+                  className='pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-bone/10'
+                />
               </span>
             </span>
-          </span>
-          <span className='sr-only'>, front-end developer</span>
-        </h1>
+            <span data-anim='hero-bc-wrap' className='hero-bc block shrink-0'>
+              <span data-intro data-anim='hero-bc' className='block'>
+                <Bracket side='close' className='h-[0.6em] w-auto text-lilac' />
+              </span>
+            </span>
+          </div>
+        </div>
 
         <p
           data-intro

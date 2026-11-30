@@ -198,6 +198,46 @@
     line-height: 0.86;
     letter-spacing: -0.03em;
   }
+  /* ── Hero lockup (§3.2.1): < MAKARY (portrait) > on one line ──
+     Every size below is in em of .hero-lockup, and the font size is derived from the content
+     width (container query units), so the row always fits: MAKARY ≈ 5.52em wide, plus the
+     portrait, gaps and brackets ≈ 7.53em in flow at every width. The divisor leaves a hair of
+     slack so the > lands on the last column. The < sits on column 1 (no hang: at this size it
+     would be clipped by the 40–48px margin). */
+  .hero-lockup-box {
+    container-type: inline-size;
+  }
+  .hero-lockup {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    font-size: calc(100cqw / 7.56);
+  }
+  .hero-lockup .hero-name {
+    font-size: 1em;
+    margin: 0;
+  }
+  .hero-bo {
+    margin-right: 0.11em;
+  }
+  .hero-portrait {
+    width: 1em;
+    height: 1.6em;
+    margin-left: 0.17em;
+    margin-right: 0.12em;
+  }
+  @media (min-width: 1024px) {
+    .hero-lockup {
+      font-size: min(calc(100cqw / 7.56), 12.5rem);
+    }
+    .hero-portrait {
+      width: 0.96em;
+      height: 1.4em;
+      margin-left: 0.2em;
+      margin-right: 0.14em;
+    }
+  }
+
   .t-display {
     font-size: clamp(2.5rem, 1rem + 6vw, 7rem);
     line-height: 0.9;

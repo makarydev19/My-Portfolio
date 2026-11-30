@@ -278,8 +278,9 @@ Display 700 / 125% / UPPER at `--text-display`. Two stacked copies: an outlined 
 
 **Copy**
 - Mono eyebrow **[NEW]**: `MAKEND — PORTFOLIO 2026`
-- H1 (visually the name, structurally the H1): `<h1><span class="name">Makary Yasser</span><span class="sr-only">, front-end developer</span></h1>`. Displayed as `MAKARY` / `YASSER` on two lines.
-- Bracket glyphs: a lilac `<` before MAKARY and a lilac `>` after YASSER. These are SVG strokes taken from the logo's diamond bracket, 2px stroke, with height matching the cap height of one line. Add `aria-hidden`.
+- H1 (visually the first name, structurally the full name): `<h1>Makary<span class="sr-only"> Yasser, front-end developer</span></h1>`. Displayed as `MAKARY` only. No `aria-label`, so search engines and screen readers get the same full text.
+- **Hero lockup** (owner request, Nov 2026): `< MAKARY (portrait) >` on one line. The portrait (`/brand/portrait.webp`, alt `Portrait of Makary Yasser`) is a vertical pill (`rounded-full`) beside the name, a sibling of the h1, `next/image` with `preload` (above the fold). All sizes are in em of `.hero-lockup`, whose font size is `100cqw / 7.56` of the content box, so the row always spans col 1 → col 12 without wrapping (pill 0.96×1.4em desktop, 1×1.6em below 1024).
+- Bracket glyphs: a lilac `<` before MAKARY and a lilac `>` after the portrait. These are SVG strokes taken from the logo's diamond bracket, 2px stroke, with height matching the cap height of one line. Add `aria-hidden`.
 - Statement **[EDIT]** (v1: "Transforming Concepts into Seamless User Experiences."): `Transforming concepts into seamless user experiences.`
 - Intro **[EDIT]** (v1: "Hi, I'm Makary a Next.js developer building seamless, responsive, and creative websites."): `Hi, I'm Makary, a Next.js developer building seamless, responsive and creative websites.`
 - CTAs: primary `See selected work` (→ `#work`, lilac pill with ↓ icon) and secondary `Get in touch` (→ `#contact`, text link with an animated underline).
@@ -314,7 +315,7 @@ Display 700 / 125% / UPPER at `--text-display`. Two stacked copies: an outlined 
   - `STACK` → `Next.js · React · TypeScript · Tailwind CSS`
   - `MOTION` → `GSAP · Framer Motion · Lenis`
   - `CMS` → `Sanity`
-- Portrait: `pp.png`, `alt="Portrait of Makary Yasser"`.
+- Portrait: moved to the hero lockup (Nov 2026). About no longer repeats it; the caption stays as a two-line mono side label at cols 1–3 (desktop only).
 
 **1440 layout:**
 - Label, then the heading across cols 1–12.
@@ -665,13 +666,16 @@ REDUCED: never shown.
 | Brackets `<` `>` | t=0 | GSAP | Start together at the horizontal centre of the name block (x offset computed), opacity 0 → 1 (0.2s), then slide out to their resting positions | 1.0 | expo.out | — |
 | Name lines MAKARY / YASSER | t=0.15 | GSAP SplitText `type:"lines,chars"` with `mask:"lines"` | DESKTOP: chars `yPercent 110 → 0`, from the centre outward (`stagger: { each: 0.025, from: "center" }`), the "opened between the brackets" gesture | 1.2 | expo.out | 0.025 chars |
 | Eyebrow | t=0.1 | GSAP | opacity 0 → 1, y 12 → 0 | 0.6 | power3.out | — |
+| Portrait pill | t=0.3 (mobile 0.15), once the photo is decoded (capped 0.7s) | GSAP | `clip-path: inset(0 50% 0 50% round 999px)` → `inset(0 round 999px)` (fromTo, both strings explicit), inner photo scale 1.3 → 1 | 1.1 / 1.5 (×0.75 mobile) | expo.out | — |
 | Statement | t=0.55 | SplitText lines, mask | yPercent 100 → 0 | 0.9 | expo.out | 0.08 |
 | Intro + CTAs | t=0.75 | GSAP | opacity 0 → 1, y 16 → 0 | 0.7 | power3.out | 0.07 |
 | Meta row line | t=0.85 | GSAP | scaleX 0 → 1 (origin left) | 0.9 | expo.out | — |
 | Meta cells | t=0.95 | GSAP | opacity 0 → 1, y 10 → 0 | 0.6 | power3.out | 0.07 |
 | Scroll cue | t=1.2 | CSS keyframes | lilac segment `translateY(-100%) → translateY(300%)`, 1.6s infinite | — | ease-in-out | — |
 
-**Scroll-out (DESKTOP only):** ScrollTrigger on the hero, `start: "top top"`, `end: "bottom top"`, `scrub: 0.6`. The name block moves `yPercent: 0 → -12`, the brackets move further apart (x ± 40px), and the glow layer moves `yPercent: 0 → 20`. Transform only.
+**Scroll-out (DESKTOP only):** ScrollTrigger on the hero, `start: "top top"`, `end: "bottom top"`, `scrub: 0.6`. The name block moves `yPercent: 0 → -12`, the brackets move further apart (x ± 40px), the photo drifts inside its pill (`yPercent 0 → 7`) and the glow layer moves `yPercent: 0 → 20`. Transform only.
+
+**Pointer depth (DESKTOP only, mouse):** the photo follows the pointer inside the pill (±9/±7px) while the pill leans the other way (±4/±3px), via `gsap.quickTo`, transform only.
 
 **MOBILE:**
 - The name is split by **lines only** (no chars). Each line goes `yPercent 110 → 0`, duration 0.9, stagger 0.08.
@@ -711,7 +715,7 @@ REDUCED: the fill copy is fully visible.
 
 | Element | Trigger | Lib | From → To | Dur/scrub | Ease | Stagger |
 |---|---|---|---|---|---|---|
-| Portrait | `top 80%`, once | GSAP | Bracket open: `clip-path: inset(0 50% 0 50% round 999px)` → `inset(0 0% 0 0% round 999px)`, inner img scale 1.2 → 1.08 | 1.0 | expo.out | — |
+| Portrait (now in the hero, §5.2) | — | GSAP | Bracket open: `clip-path: inset(0 50% 0 50% round 999px)` → `inset(0 0% 0 0% round 999px)`, inner img scale 1.2 → 1.08 | 1.0 | expo.out | — |
 | Lead statement | DESKTOP: `start: "top 75%"`, `end: "bottom 45%"` | SplitText `type:"words"` | Word `opacity 0.18 → 1`, **scrub: 0.5**, no pin. `.key` words also tween `color` bone → lilac at their turn | scrub | none | 0.03 (within the timeline) |
 | Paragraph 2 | `top 85%`, once | SplitText lines, mask | yPercent 100 → 0 | 0.9 | expo.out | 0.08 |
 | `<dl>` cells | `top 85%`, once | GSAP | line scaleX 0 → 1, then text opacity 0 → 1, y 10 → 0 | 0.7 | power3.out | 0.07 |

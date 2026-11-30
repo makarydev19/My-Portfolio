@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { AboutMotion } from '@/animations/islands';
 import { OutlineHeading } from '@/components/ui/OutlineHeading';
 import { SectionLabel } from '@/components/ui/SectionLabel';
@@ -19,7 +18,7 @@ function withKeywords(text: string, keywords: string[]) {
 
 /** About (DESIGN.md §3.2.2). */
 export function About() {
-  const { about, person } = site;
+  const { about } = site;
   return (
     <section id='about' data-motion='about' aria-labelledby='about-heading' className='section-y'>
       <AboutMotion />
@@ -29,27 +28,18 @@ export function About() {
           <OutlineHeading id='about-heading' text={about.heading} />
         </div>
 
-        <figure className='col-span-full mt-10 lg:col-span-3 lg:mt-20'>
-          <div
-            data-anim='portrait'
-            className='relative size-40 overflow-hidden rounded-full bg-ink-2 lg:size-60'
-          >
-            <Image
-              data-anim='portrait-img'
-              src={person.portrait.src}
-              width={person.portrait.width}
-              height={person.portrait.height}
-              alt={person.portrait.alt}
-              placeholder='blur'
-              blurDataURL={person.portrait.blurDataURL}
-              sizes='(min-width:1024px) 240px, 160px'
-              quality={80}
-              className='size-full object-cover'
-              style={{ transform: 'scale(1.08)' }}
-            />
-          </div>
-          <figcaption className='t-mono-s mt-4 text-mute'>{about.portraitCaption}</figcaption>
-        </figure>
+        {/* The portrait now lives in the hero lockup; About keeps the caption as a side label. */}
+        <p className='t-mono-s col-span-full mt-10 hidden text-mute lg:col-span-3 lg:mt-20 lg:block'>
+          {about.portraitCaption.split(' — ').map((part, i) => (
+            <span key={part} className='block whitespace-nowrap'>
+              <span aria-hidden='true' className={i === 0 ? 'mr-2 text-lilac' : 'invisible mr-2'}>
+                &lt;/&gt;
+              </span>
+              {part}
+              {i === 0 && <span className='sr-only'> — </span>}
+            </span>
+          ))}
+        </p>
 
         <div className='col-span-full mt-10 lg:col-span-8 lg:col-start-5 lg:mt-20'>
           <p data-anim='about-lead' className='t-lead text-bone'>

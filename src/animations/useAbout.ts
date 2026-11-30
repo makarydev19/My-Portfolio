@@ -10,19 +10,6 @@ export function useAbout(anchor: RefObject<HTMLElement | null>) {
     if (mode === 'reduce') return;
     labelAndHeading(root, mode);
 
-    const portrait = root.querySelector<HTMLElement>('[data-anim="portrait"]');
-    const img = root.querySelector<HTMLElement>('[data-anim="portrait-img"]');
-    if (portrait) {
-      const tl = gsap.timeline({ scrollTrigger: once(portrait, 'top 80%') });
-      tl.fromTo(
-        portrait,
-        { clipPath: 'inset(0% 50% 0% 50% round 999px)' },
-        { clipPath: 'inset(0% 0% 0% 0% round 999px)', duration: d(1, mode), ease: 'expo.out', clearProps: 'clipPath' },
-        0,
-      );
-      if (img) tl.fromTo(img, { scale: 1.2 }, { scale: 1.08, duration: d(1, mode), ease: 'expo.out' }, 0);
-    }
-
     const facts = $$<HTMLElement>(root, '[data-anim="fact"]');
     if (facts.length) {
       const tl = gsap.timeline({ scrollTrigger: once(facts[0]) });
