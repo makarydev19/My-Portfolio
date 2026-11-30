@@ -16,7 +16,7 @@ export function Hero() {
       id='top'
       data-motion='hero'
       aria-label='Introduction'
-      className='relative flex min-h-[max(600px,100svh)] flex-col overflow-hidden lg:min-h-[max(640px,100svh)]'
+      className='relative flex flex-col overflow-hidden lg:min-h-[max(640px,100svh)]'
     >
       <HeroMotion />
       <div
@@ -122,7 +122,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div className='grid-site relative mt-auto pt-12 pb-[max(24px,env(safe-area-inset-bottom))] lg:pb-10'>
+      <div className='grid-site relative mt-auto pt-16 pb-[max(32px,env(safe-area-inset-bottom))] md:pt-20 lg:pt-12 lg:pb-10'>
         <div
           data-intro
           data-anim='hero-meta-line'
