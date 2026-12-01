@@ -13,13 +13,20 @@ export type TechKey =
   | 'framer'
   | 'lenis';
 
-export type ProjectSlug = 'mcc' | 'lumen-atelier' | 'kodo-coffee' | 'nocturne-festival' | 'vanta-ev' | 'index-portfolio';
+export type ProjectSlug =
+  | 'mcc'
+  | 'farsha-mountain-lounge'
+  | 'lumen-atelier'
+  | 'kodo-coffee'
+  | 'nocturne-festival'
+  | 'vanta-ev'
+  | 'index-portfolio';
 
 export type Project = {
   slug: ProjectSlug;
-  /** Two-digit position in the list: "01"…"06". */
+  /** Two-digit position in the list: "01"…"07". */
   index: string;
-  /** Display casing: "MCC", "Lumen Atelier", "Kōdo Coffee", "NOCTURNE", "VANTA", "INDEX". */
+  /** Display casing: "MCC", "Farsha Mountain Lounge", "Kōdo Coffee", "Lumen Atelier", "NOCTURNE", "VANTA", "INDEX". */
   title: string;
   category: string;
   /** null: not stated anywhere verifiable; hidden by the UI. */
@@ -50,8 +57,11 @@ export type Project = {
     swatches: [string, string, string, string];
   };
   links: { live: string; source: string };
-  /** full: lumen / kodo / vanta. gallery: nocturne, index, mcc. mobile: every project but mcc. */
-  media: { desktop: Img; mobile?: Img; full?: Img; gallery?: (Img & { caption: string })[] };
+  /**
+   * full: lumen / kodo / vanta. gallery: nocturne, index, mcc, farsha. mobile: every project but mcc.
+   * mobileSecondary: a second phone beside the first in "On mobile" (Farsha's Arabic site).
+   */
+  media: { desktop: Img; mobile?: Img; mobileSecondary?: Img; full?: Img; gallery?: (Img & { caption: string })[] };
 };
 
 export type Site = {

@@ -1,12 +1,19 @@
 import { Fragment } from 'react';
 
-const CJK = /([぀-ヿ㐀-䶿一-鿿]+)/;
+const CJK = /^[぀-ヿ㐀-䶿一-鿿]+$/;
+/** Arabic words, with the spaces between them kept in one run. */
+const ARABIC = /^[\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+)*$/;
+const RUNS = /([぀-ヿ㐀-䶿一-鿿]+|[\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+)*)/;
 
-/** Wraps Japanese runs in <span lang="ja"> (DESIGN.md §7.1). */
+/** Wraps Japanese runs in <span lang="ja"> and Arabic runs (short phrases, kept on one line) in <span lang="ar" dir="rtl"> (DESIGN.md §7.1). */
 export function withLang(text: string) {
-  return text.split(CJK).map((part, i) =>
+  return text.split(RUNS).map((part, i) =>
     CJK.test(part) ? (
       <span key={i} lang='ja'>
+        {part}
+      </span>
+    ) : ARABIC.test(part) ? (
+      <span key={i} lang='ar' dir='rtl' className='whitespace-nowrap'>
         {part}
       </span>
     ) : (

@@ -9,6 +9,7 @@ type MediaEntry = { width: number; height: number; blurDataURL?: string };
 type ProjectBlur = {
   desktop: MediaEntry;
   mobile?: MediaEntry;
+  mobileSecondary?: MediaEntry;
   full?: MediaEntry;
   gallery?: Record<string, MediaEntry>;
 };
@@ -28,11 +29,15 @@ function projectMedia(
   desktopAlt: string,
   mobileAlt: string | null,
   gallery?: { file: string; alt: string; caption: string }[],
+  mobileSecondaryAlt?: string,
 ): Project['media'] {
   const m = media[slug];
   return {
     desktop: img(slug, 'desktop', m.desktop, `${title} homepage on desktop: ${desktopAlt}`),
     ...(m.mobile && mobileAlt ? { mobile: img(slug, 'mobile', m.mobile, `${title} homepage on a phone: ${mobileAlt}`) } : {}),
+    ...(m.mobileSecondary && mobileSecondaryAlt
+      ? { mobileSecondary: img(slug, 'mobile-2', m.mobileSecondary, `${title} on a phone: ${mobileSecondaryAlt}`) }
+      : {}),
     ...(m.full ? { full: img(slug, 'full', m.full, `Full-page capture of the ${title} site on desktop`) } : {}),
     ...(gallery && m.gallery
       ? {
@@ -100,8 +105,8 @@ export const site: Site = {
   work: {
     heading: 'Selected work',
     intro:
-      'A client website, then five self-initiated sites in five different worlds. Each concept is a design and animation study, built end to end with Next.js, GSAP, Framer Motion and Lenis.',
-    meta: 'Client & concept work · 6 projects',
+      'Two client websites, then five self-initiated sites in five different worlds. Each concept is a design and animation study, built end to end with Next.js, GSAP, Framer Motion and Lenis.',
+    meta: 'Client & concept work · 7 projects',
   },
   toolkit: {
     heading: 'Toolkit',
@@ -276,8 +281,103 @@ export const projects: Project[] = [
     ),
   },
   {
-    slug: 'kodo-coffee',
+    slug: 'farsha-mountain-lounge',
     index: '02',
+    title: 'Farsha Mountain Lounge',
+    category: 'Cliffside lounge & beach',
+    // Not stated by the client; the UI hides a null year.
+    year: null,
+    type: 'Client project',
+    role: 'Design & front-end development',
+    host: 'farsha-mountain-lounge.vercel.app',
+    summary:
+      'A cliffside lounge, bar and beach on the Red Sea, redesigned around one idea: the site follows the clock in Sharm, from sun to lanterns.',
+    intro:
+      'Farsha Mountain Lounge is a Bedouin-bohemian lounge, bar and beach on Um El-Sid Hill in Sharm El-Sheikh: a beach by day, and by night a cliff of terraces and caves lit by lanterns. I redesigned its website around the concept "From sun to lanterns" (من الشمس للفوانيس), in English and Arabic, under the venue\'s own slogan, إحنا أصل الحكاية ("We are the origin of the story").',
+    challenge:
+      'Farsha is really two places on one hill, a sunny beach and a lantern-lit cliff, and a site that shows only one misses half of it. It also had to work fully in English and Arabic, take guest reviews and contact messages, and carry a heavy library of photos and video (about 241 MB, with 42 MB of 4K hero video) without making a phone struggle.',
+    approach:
+      'The site follows the clock in Sharm El-Sheikh. From 06:00 to 17:59 it opens in Day, with sand, sea and the beach video. Otherwise it opens in Night, with cave black, amber lanterns and the cliff video. A lantern switch in the header flips it behind a navy curtain wipe. Scrolling the home page is a walk down the cliff, and the look is hand-made from the venue\'s own material: navy enamel plaques, the real logo artwork, wood texture, taped polaroids and flickering lanterns, set in Lalezar, Aref Ruqaa, Caveat Brush and Rubik. I cut the media from about 241 MB to about 41 MB, with each 4K hero video going from 42 MB to roughly 3–5 MB.',
+    mobileNote:
+      'On phones the gallery becomes a native swipe row and nothing pins, and the Arabic site at /ar mirrors the whole layout right to left. In an emulated phone test at 4× CPU slowdown, scrolling produced no long tasks and a median frame time of 16.7 ms.',
+    highlightsLabel: 'Build',
+    highlights: [
+      {
+        title: 'Day and Night by the clock',
+        body: 'The mode follows the time in Sharm (06:00–17:59 is Day). A lantern switch flips it behind a navy curtain wipe and remembers the choice.',
+        tag: 'Day / Night',
+      },
+      {
+        title: 'A walk down the cliff',
+        body: 'On desktop the gallery pins and walks sideways from daylight into lantern light. On phones it is a native swipe row.',
+        tag: 'ScrollTrigger',
+      },
+      {
+        title: 'English and Arabic',
+        body: 'Every string has an English and an Arabic version. The Arabic site at /ar renders right to left, and the gallery reverses direction.',
+        tag: 'Bilingual RTL',
+      },
+      {
+        title: 'Reviews, contact and sign-in',
+        body: 'Guest reviews are stored in Sanity and shown once approved, as an auto-advancing swipe carousel with a pause control. Hours and contact details live in a Site settings document, the contact form sends through EmailJS, and guests can sign in with Google.',
+        tag: 'Sanity CMS',
+      },
+    ],
+    stack: [
+      'Next.js 16',
+      'React 19',
+      'TypeScript',
+      'Tailwind CSS 4',
+      'GSAP',
+      'ScrollTrigger',
+      'SplitText',
+      'Framer Motion',
+      'Lenis',
+      'Sanity',
+      'EmailJS',
+      'NextAuth',
+    ],
+    fonts: 'Lalezar + Aref Ruqaa + Caveat Brush + Rubik',
+    palette: {
+      bg: '#140806',
+      fg: '#F6E7CF',
+      muted: '#D9BFA0',
+      accent: '#F2A93B',
+      accentText: '#F2A93B',
+      swatches: ['#140806', '#F2A93B', '#23306B', '#F3E9D7'],
+    },
+    links: {
+      live: 'https://farsha-mountain-lounge.vercel.app',
+      source: 'https://github.com/makarydev19/Farsha-Mountain-Lounge',
+    },
+    media: projectMedia(
+      'farsha-mountain-lounge',
+      'Farsha Mountain Lounge',
+      'Night mode, with the Farsha logo, the slogan إحنا أصل الحكاية and "A whole cliff, lit by lanterns." over terraces full of lanterns.',
+      'Night mode, with the Farsha logo, the slogan and "A whole cliff, lit by lanterns." above Find your way and Instagram buttons.',
+      [
+        {
+          file: 'walk',
+          alt: 'Farsha "Walk down" section: "From the sun to the lanterns." above a row of taped polaroids that goes from the sea at dusk to lanterns at night.',
+          caption: 'Walk down: the gallery goes from daylight into lantern light',
+        },
+        {
+          file: 'signs',
+          alt: 'Farsha Mountain Lounge section in Night mode: a polaroid of a lantern-lit terrace beside navy enamel plaques with the seating rules.',
+          caption: 'House rules on navy enamel plaques',
+        },
+        {
+          file: 'story',
+          alt: 'Farsha story section: the slogan إحنا أصل الحكاية in Ruqaa calligraphy, "We are the origin of the story." and a press clipping.',
+          caption: 'The story, under the slogan in Ruqaa script',
+        },
+      ],
+      'the Arabic site in Day mode, right to left, with the slogan and the beach behind it.',
+    ),
+  },
+  {
+    slug: 'kodo-coffee',
+    index: '03',
     title: 'Kōdo Coffee',
     category: 'Coffee e-commerce',
     year: '2026',
@@ -346,7 +446,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'lumen-atelier',
-    index: '03',
+    index: '04',
     title: 'Lumen Atelier',
     category: 'Architecture studio',
     year: '2026',
@@ -407,7 +507,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'nocturne-festival',
-    index: '04',
+    index: '05',
     title: 'NOCTURNE',
     category: 'Music festival',
     year: '2026',
@@ -492,7 +592,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'vanta-ev',
-    index: '05',
+    index: '06',
     title: 'VANTA',
     category: 'Hypercar launch',
     year: '2026',
@@ -550,7 +650,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'index-portfolio',
-    index: '06',
+    index: '07',
     title: 'INDEX',
     category: 'Developer portfolio',
     year: '2026',

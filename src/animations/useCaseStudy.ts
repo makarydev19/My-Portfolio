@@ -38,7 +38,8 @@ export function useCaseStudy(anchor: RefObject<HTMLElement | null>) {
       if (title) {
         gsap.set(title, { opacity: 1 });
         if (mode === 'desktop') {
-          const split = SplitText.create(title, { type: 'chars', aria: 'none' });
+          // Words wrap the chars so a multi-word title breaks between words, not mid-word.
+          const split = SplitText.create(title, { type: 'words,chars', aria: 'none' });
           gsap.set(split.chars, { yPercent: 110 });
           tl.to(split.chars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: { each: 0.025, from: 'center' } }, 0.1);
         } else {

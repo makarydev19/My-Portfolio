@@ -19,6 +19,40 @@
         }
       }
     },
+    "farsha-mountain-lounge": {
+      "desktop": {
+        "width": 2400,
+        "height": 1500,
+        "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoQAAoAAsBMJagCdAEQ97K1YvUAAP73mvpEKkT2E+KerM/Kpu/PGJBItIqqvD6vuNt1+hUjTmK9AICXYc7ZPzN0MH3fmwYPGtnI2AAA"
+      },
+      "mobile": {
+        "width": 780,
+        "height": 1688,
+        "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAgCdASoQAAoAAsBMJQBdgMVL7fpGWWjAAP7zUmxxwKxDk8xzx9uBYK/0qxBuKM4E+bHsicSwn45+1W70AAAA"
+      },
+      "mobileSecondary": {
+        "width": 780,
+        "height": 1688,
+        "blurDataURL": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwAgCdASoQAAoAAsBMJQBOmT+AwkY/qBPkAAD+9Znkr4qZSCwEHVOzXd6XUQI9Q7dMl2pbDmI0Q9DJMBNMEQPQGTqolJcJjjQ5EMqPAAA="
+      },
+      "gallery": {
+        "walk": {
+          "width": 2400,
+          "height": 1500,
+          "blurDataURL": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQAgCdASoQAAoAAsBMJZgCdAEPEBXOqhigAP2dap0z+PQYDL+kAkm2c/b0muj7Dkd0aidWoU/XfWnD67nSkpMCPc+rdcZzFRRbedf9AEPjAv+P3eVz2sfzTTw8cnSPnsLq91AA"
+        },
+        "signs": {
+          "width": 2400,
+          "height": 1500,
+          "blurDataURL": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAQCdASoQAAoAAsBMJZACdADPl4ueoAD+9L7WYmX/evVHUDJP8e+i7uCxn4A1zY75SfhAl06uQKlGcaT7ejE4eDfZx5lAnowwJTFL7hl4t1X2QAA="
+        },
+        "story": {
+          "width": 2400,
+          "height": 1500,
+          "blurDataURL": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwAgCdASoQAAoAAsBMJYwCdAELZBG2jQe2wAD+5qjMhZFAFS3BPZLItclgMW0IcnCDox17W3R6Nidi9D9hndBCXCOI1bJp3i0N5vXLa6bWNPlmNSXRGOAA"
+        }
+      }
+    },
     "lumen-atelier": {
       "desktop": {
         "width": 2400,

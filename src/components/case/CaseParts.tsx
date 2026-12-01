@@ -4,6 +4,7 @@ import { PhoneFrame } from '@/components/media/BrowserFrame';
 import { ProjectMedia } from '@/components/media/ProjectMedia';
 import { Button } from '@/components/ui/Button';
 import type { Project } from '@/content/types';
+import { cn } from '@/lib/cn';
 import { contrast } from '@/lib/text';
 
 /** On mobile (DESIGN.md §3.3.5). */
@@ -19,15 +20,31 @@ export function MobileShowcase({ project: p }: { project: Project }) {
           {p.mobileNote}
         </p>
       </div>
-      <div className='col-span-full flex justify-center lg:col-span-4 lg:col-start-7'>
-        <div data-anim='showcase-phone' className='w-[240px] lg:w-[280px]' style={{ color: p.palette.fg }}>
-          <div data-anim='showcase-depth'>
-            <PhoneFrame>
-              <ProjectMedia image={p.media.mobile} sizes='(min-width:1024px) 280px, 240px' anim='phone-shot' />
-            </PhoneFrame>
+      {p.media.mobileSecondary ? (
+        // Two phones (Farsha: English night + Arabic day), the second set lower; they move as one.
+        <div className='col-span-full flex justify-center lg:col-span-5 lg:col-start-7'>
+          <div data-anim='showcase-phone' className='flex items-start gap-4 lg:gap-8' style={{ color: p.palette.fg }}>
+            <div data-anim='showcase-depth' className='flex items-start gap-4 lg:gap-8'>
+              <PhoneFrame className='w-[min(42vw,200px)] lg:w-[240px]'>
+                <ProjectMedia image={p.media.mobile} sizes='(min-width:1024px) 240px, 42vw' anim='phone-shot' />
+              </PhoneFrame>
+              <PhoneFrame className='mt-12 w-[min(42vw,200px)] lg:mt-20 lg:w-[240px]'>
+                <ProjectMedia image={p.media.mobileSecondary} sizes='(min-width:1024px) 240px, 42vw' anim='phone-shot' />
+              </PhoneFrame>
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <div className='col-span-full flex justify-center lg:col-span-4 lg:col-start-7'>
+          <div data-anim='showcase-phone' className='w-[240px] lg:w-[280px]' style={{ color: p.palette.fg }}>
+            <div data-anim='showcase-depth'>
+              <PhoneFrame>
+                <ProjectMedia image={p.media.mobile} sizes='(min-width:1024px) 280px, 240px' anim='phone-shot' />
+              </PhoneFrame>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -137,6 +154,9 @@ export function CaseLinks({ project: p }: { project: Project }) {
 
 /** Next case (DESIGN.md §3.3.10). The last project wraps to the first. */
 export function NextProject({ next }: { next: Project }) {
+  // The title shares the row with the peek on desktop: a word of 8+ letters (NOCTURNE, MOUNTAIN)
+  // at the full mega size would run into it, so those titles step down to fit the 7 columns.
+  const longWord = Math.max(...next.title.split(/\s+/).map(w => [...w].length)) >= 8;
   return (
     <section aria-label='Next case study' data-anim='next' className='relative overflow-hidden' style={{ color: next.palette.fg }}>
       <div
@@ -156,7 +176,7 @@ export function NextProject({ next }: { next: Project }) {
           <p className='t-mono' style={{ color: next.palette.muted }}>
             Next case ({next.index})
           </p>
-          <p className='t-mega mt-6' data-anim='next-title'>
+          <p className={cn('t-mega mt-6', longWord && 'lg:text-[min(7vw,7.5rem)]')} data-anim='next-title'>
             {next.title}
           </p>
           <span className='mt-8 inline-flex items-center gap-2 font-medium' style={{ color: next.palette.accentText }}>

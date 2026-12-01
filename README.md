@@ -12,16 +12,17 @@ Built with Next.js 16, GSAP and Framer Motion, and tuned to stay smooth on a mid
 
 ## Selected work
 
-**MCC** is real client work. The other five are **self-initiated concept sites** with fictional brands (INDEX is a portfolio template with a placeholder identity).
+**MCC** and **Farsha Mountain Lounge** are real client work. The other five are **self-initiated concept sites** with fictional brands (INDEX is a portfolio template with a placeholder identity).
 
 | # | Project | Type | What it is | Live | Source |
 |---|---|---|---|---|---|
 | 01 | MCC | Client | The website of Modern Construction Company, with a project portfolio run from Sanity | [mcc-egy.com](https://mcc-egy.com/) | [GitHub](https://github.com/makarydev19/MCC) |
-| 02 | Kōdo Coffee | Concept | A product story for a roastery that runs on a heartbeat | [kodo-coffee.vercel.app](https://kodo-coffee.vercel.app) | [GitHub](https://github.com/makarydev19/kodo-coffee) |
-| 03 | Lumen Atelier | Concept | A slow, light-filled site for an architecture studio | [lumen-atelier-nu-nine.vercel.app](https://lumen-atelier-nu-nine.vercel.app) | [GitHub](https://github.com/makarydev19/lumen-atelier) |
-| 04 | NOCTURNE | Concept | A loud, kinetic festival site that reacts to you | [nocturne-festival.vercel.app](https://nocturne-festival.vercel.app) | [GitHub](https://github.com/makarydev19/nocturne-festival) |
-| 05 | VANTA | Concept | A launch site for an electric hypercar, built entirely in SVG | [vanta-ev.vercel.app](https://vanta-ev.vercel.app) | [GitHub](https://github.com/makarydev19/vanta-ev) |
-| 06 | INDEX | Concept | A typographic developer-portfolio template with curtain page transitions | [index-portfolio-theta.vercel.app](https://index-portfolio-theta.vercel.app) | [GitHub](https://github.com/makarydev19/index-portfolio) |
+| 02 | Farsha Mountain Lounge | Client | A bilingual (EN + Arabic) site for a cliffside lounge and beach in Sharm El-Sheikh that switches between Day and Night with the clock | [farsha-mountain-lounge.vercel.app](https://farsha-mountain-lounge.vercel.app) | [GitHub](https://github.com/makarydev19/Farsha-Mountain-Lounge) |
+| 03 | Kōdo Coffee | Concept | A product story for a roastery that runs on a heartbeat | [kodo-coffee.vercel.app](https://kodo-coffee.vercel.app) | [GitHub](https://github.com/makarydev19/kodo-coffee) |
+| 04 | Lumen Atelier | Concept | A slow, light-filled site for an architecture studio | [lumen-atelier-nu-nine.vercel.app](https://lumen-atelier-nu-nine.vercel.app) | [GitHub](https://github.com/makarydev19/lumen-atelier) |
+| 05 | NOCTURNE | Concept | A loud, kinetic festival site that reacts to you | [nocturne-festival.vercel.app](https://nocturne-festival.vercel.app) | [GitHub](https://github.com/makarydev19/nocturne-festival) |
+| 06 | VANTA | Concept | A launch site for an electric hypercar, built entirely in SVG | [vanta-ev.vercel.app](https://vanta-ev.vercel.app) | [GitHub](https://github.com/makarydev19/vanta-ev) |
+| 07 | INDEX | Concept | A typographic developer-portfolio template with curtain page transitions | [index-portfolio-theta.vercel.app](https://index-portfolio-theta.vercel.app) | [GitHub](https://github.com/makarydev19/index-portfolio) |
 
 Each project has a statically generated case study at `/work/<slug>`.
 
@@ -38,9 +39,9 @@ Each project has a statically generated case study at `/work/<slug>`.
 
 ```
 scripts/prepare-media.mjs   one-off sharp pipeline: screenshots → WebP, logo trim, favicons, blur data
-scripts/source/             original logo + portrait PNGs used by the script
+scripts/source/             original logo + portrait PNGs used by the script; farsha/ holds Farsha's hero captures
 public/brand/               trimmed logos, portrait.webp
-public/projects/<slug>/     desktop.webp, mobile.webp, full.webp | lineup.webp + tickets.webp
+public/projects/<slug>/     desktop.webp, mobile.webp (+ mobile-2.webp), full.webp | gallery images
 src/
   app/                      layout (head boot script, fonts, metadata), template (page enter),
                             page, work/[slug], not-found, opengraph-image, icons
@@ -79,8 +80,11 @@ Set `NEXT_PUBLIC_SITE_URL` (for example `https://makend.dev`) in production so c
 
 The concept-site screenshots come from their repositories (`<SCREENSHOTS_DIR>/0X-<slug>/screenshots/`). The PNG sources are not committed. The MCC captures are read straight from the v1 commit's `public/assets/mccWeb*.png` (pinned in the script) and padded to 16:10. There is no MCC phone capture, so MCC has no phone frame or "On mobile" section.
 
+Farsha's gallery images come from its repository's `screenshots/` folder (`FARSHA_SCREENSHOTS`, default `/home/user/farsha-mountain-lounge/screenshots`). Its hero captures (desktop night, phone night, and the Arabic site in Day mode as a second phone) were re-shot after the site moved to a frameless hero logo, so they are committed in `scripts/source/farsha/`. They were taken from a production build with reduced motion on, so the hero shows its poster frame instead of a random video frame: desktop at 1440×900 @2x, phones at 390×844 @2x, with `localStorage['farsha-mode']` set to `night` or `day`.
+
 ```bash
 SCREENSHOTS_DIR=/path/to/portfolio npm run media
+ONLY=farsha-mountain-lounge npm run media   # one project only; merges into blur.json, skips brand/favicons
 ```
 
 The script writes the WebP files to `public/projects/`, trims the logos into `public/brand/`, renders `src/app/icon.png` and `apple-icon.png`, and stores image sizes plus 16×10 blur placeholders in `src/content/blur.json`.
@@ -92,7 +96,7 @@ All copy, links and images live in one typed file.
 - **`site.person`**: name, tagline, intro and portrait. `location` and `availability` are `null` by default, and the UI hides anything that is `null`. Setting `location` adds a "Based in" cell to the hero. Setting `availability` changes the contact label to "Open to projects & roles".
 - **`site.social.linkedin`**: `null` hides the LinkedIn link everywhere. Paste a URL to show it.
 - **`site.hero`, `about`, `work`, `toolkit`, `services`, `contact`**: section copy. The contact form posts to `contact.formEndpoint` (Formspree).
-- **`projects`**: one entry per case study, with type (`Concept project` or `Client project`), role, summary, intro, challenge, approach, highlights (exactly four) and their label, stack, palette (used for the colour shift and the case hero band) and links. `year`, `mobileNote` and `media.mobile` are optional; the UI hides them when missing. Media sizes are read from `blur.json`, so after adding a project, add its screenshots to the media script and run it again.
+- **`projects`**: one entry per case study, with type (`Concept project` or `Client project`), role, summary, intro, challenge, approach, highlights (exactly four) and their label, stack, palette (used for the colour shift and the case hero band) and links. `year`, `mobileNote`, `media.mobile` and `media.mobileSecondary` (a second phone in "On mobile", used for Farsha's Arabic site) are optional; the UI hides them when missing. A gallery with an odd number of images shows the first one wide. Media sizes are read from `blur.json`, so after adding a project, add its screenshots to the media script and run it again.
 
 Types live in `src/content/types.ts`. TypeScript flags anything missing.
 
@@ -103,7 +107,7 @@ Types live in `src/content/types.ts`. TypeScript flags anything missing.
 - **Reduced motion:** no Lenis, preloader, pins, scrubs, splits, marquee motion or cursor. Content renders in its final state, and only short fades remain.
 - **No JavaScript:** everything is visible. The intro gate is a class set by an inline script, with a CSS fail-safe, and the contact form falls back to a native POST.
 - Form fields have visible labels and blur-first validation, errors linked with `aria-describedby`, and live regions for the copy and send states.
-- External links open in a new tab and announce it to screen readers. The Japanese word 鼓動 is marked `lang="ja"`.
+- External links open in a new tab and announce it to screen readers. The Japanese word 鼓動 is marked `lang="ja"`, and Arabic phrases in case-study copy are marked `lang="ar" dir="rtl"`.
 
 ## Performance
 
@@ -127,6 +131,7 @@ Types live in `src/content/types.ts`. TypeScript flags anything missing.
 - **Production URL:** set `NEXT_PUBLIC_SITE_URL`.
 - **Lighthouse:** record the measured scores on the deployed URL here.
 - **MCC:** confirm the year (it is `null`, so it is hidden) and that you are happy to show the source link for a client project. A phone screenshot (`mobile.png`) would add the phone frame and the "On mobile" section.
+- **Farsha Mountain Lounge:** the year is `null` (hidden). Confirm it if you want it shown.
 - **INDEX:** its screenshots show the template's placeholder identity ("Your Name", "Lisbon", "Available Q1 2027"). The case study says it is a placeholder, but you may prefer screenshots with your own name.
 
 ---

@@ -10,10 +10,14 @@
  * - Writes tiny blur placeholders + true image sizes to src/content/blur.json
  *
  * Source screenshots live outside the repo (SCREENSHOTS_DIR, default /home/user/portfolio).
- * Outputs are committed; the PNG sources are not.
+ * Outputs are committed; the PNG sources are not. Farsha's hero captures are the exception:
+ * they were re-shot after its hero changed and live in scripts/source/farsha/.
+ *
+ * ONLY=<slug>[,<slug>] processes just those projects, skips the brand/favicon steps and merges
+ * the result into the existing blur.json (so nothing else is re-encoded).
  */
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, writeFile, access } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile, access } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +26,9 @@ import sharp from 'sharp';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = process.env.SCREENSHOTS_DIR ?? '/home/user/portfolio';
 const out = (...p) => path.join(root, ...p);
+// Farsha Mountain Lounge: the gallery shots come from its repo's screenshots/ (2x JPGs).
+const FARSHA = process.env.FARSHA_SCREENSHOTS ?? '/home/user/farsha-mountain-lounge/screenshots';
+const FARSHA_HERO = out('scripts', 'source', 'farsha');
 
 // The v1 portfolio commit that still holds the MCC screenshots (public/assets/mccWeb*.png).
 const V1_COMMIT = 'd36393107bc4b614dfcfc85b0ec060a9b75912ab';
@@ -34,6 +41,21 @@ const projects = [
     mobile: false,
     pad: true,
     gallery: ['projects', 'services'],
+  },
+  // Real client work. Hero captures (night, plus the Arabic day phone) were re-shot after the
+  // frameless logo change; the gallery uses the repo's own screenshots.
+  {
+    slug: 'farsha-mountain-lounge',
+    files: {
+      desktop: path.join(FARSHA_HERO, 'desktop-night-hero.jpg'),
+      mobile: path.join(FARSHA_HERO, 'mobile-night-hero.jpg'),
+      mobileSecondary: path.join(FARSHA_HERO, 'mobile-day-ar-hero.jpg'),
+      walk: path.join(FARSHA, 'desktop-gallery-middle.jpg'),
+      signs: path.join(FARSHA, 'desktop-night-signs.jpg'),
+      story: path.join(FARSHA, 'desktop-story.jpg'),
+    },
+    gallery: ['walk', 'signs', 'story'],
+    mobileSecondary: true,
   },
   { slug: 'lumen-atelier', dir: '01-lumen-atelier', full: true },
   { slug: 'kodo-coffee', dir: '02-kodo-coffee', full: true },
@@ -90,21 +112,26 @@ async function blur(input) {
   return `data:image/webp;base64,${buf.toString('base64')}`;
 }
 
-const data = { projects: {}, portrait: null };
+const only = process.env.ONLY ? process.env.ONLY.split(',').map(s => s.trim()) : null;
+const blurPath = out('src', 'content', 'blur.json');
+const data = only ? JSON.parse(await readFile(blurPath, 'utf8')) : { projects: {}, portrait: null };
+const built = {};
 
 for (const p of projects) {
-  const shots = p.git ? await fromGit(p.git) : path.join(SRC, p.dir, 'screenshots');
-  if (!(await exists(shots))) {
+  if (only && !only.includes(p.slug)) continue;
+  const shots = p.git ? await fromGit(p.git) : p.files ? null : path.join(SRC, p.dir, 'screenshots');
+  if (shots && !(await exists(shots))) {
     console.warn(`! missing ${shots}, skipping ${p.slug}`);
     continue;
   }
+  const src = name => p.files?.[name] ?? path.join(shots, `${name}.png`);
   console.log(p.slug);
   const dest = out('public', 'projects', p.slug);
   await mkdir(dest, { recursive: true });
   const entry = {};
   // Wide sources are resized to 2400×1500; smaller (padded) captures keep their native width.
   const frame = async (name, output) => {
-    let input = path.join(shots, `${name}.png`);
+    let input = src(name);
     if (p.pad) input = await padTo16x10(input);
     const { width } = await sharp(input).metadata();
     const size = width >= 2400 ? { width: 2400, height: 1500 } : { width, height: Math.round((width * 10) / 16) };
@@ -113,10 +140,13 @@ for (const p of projects) {
     return info;
   };
   entry.desktop = await frame('desktop', path.join(dest, 'desktop.webp'));
-  if (p.mobile !== false) {
-    entry.mobile = await toWebp(path.join(shots, 'mobile.png'), path.join(dest, 'mobile.webp'), { quality: 80 });
-    entry.mobile.blurDataURL = await blur(path.join(shots, 'mobile.png'));
-  }
+  const phone = async name => {
+    const info = await toWebp(src(name), path.join(dest, `${name.replace('mobileSecondary', 'mobile-2')}.webp`), { quality: 80 });
+    info.blurDataURL = await blur(src(name));
+    return info;
+  };
+  if (p.mobile !== false) entry.mobile = await phone('mobile');
+  if (p.mobileSecondary) entry.mobileSecondary = await phone('mobileSecondary');
   if (p.full) {
     entry.full = await toWebp(path.join(shots, 'full-desktop.png'), path.join(dest, 'full.webp'), { width: 1440, quality: 72 });
   }
@@ -126,7 +156,21 @@ for (const p of projects) {
       entry.gallery[g] = await frame(g, path.join(dest, `${g}.webp`));
     }
   }
-  data.projects[p.slug] = entry;
+  built[p.slug] = entry;
+}
+
+// Keep blur.json in the order of the list above.
+const prev = data.projects;
+data.projects = {};
+for (const p of projects) {
+  const entry = built[p.slug] ?? prev[p.slug];
+  if (entry) data.projects[p.slug] = entry;
+}
+
+if (only) {
+  await writeFile(blurPath, JSON.stringify(data, null, 2) + '\n');
+  console.log(`wrote src/content/blur.json (${only.join(', ')})`);
+  process.exit(0);
 }
 
 console.log('brand');
@@ -151,5 +195,5 @@ await sharp(Buffer.from(diamond(64))).png().toFile(out('src', 'app', 'icon.png')
 await sharp(Buffer.from(diamond(180, '#0B0B0D'))).resize(180, 180).png().toFile(out('src', 'app', 'apple-icon.png'));
 console.log('  src/app/icon.png, src/app/apple-icon.png');
 
-await writeFile(out('src', 'content', 'blur.json'), JSON.stringify(data, null, 2) + '\n');
+await writeFile(blurPath, JSON.stringify(data, null, 2) + '\n');
 console.log('wrote src/content/blur.json');
