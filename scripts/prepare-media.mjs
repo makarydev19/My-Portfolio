@@ -3,22 +3,20 @@
  * One-off media pipeline (DESIGN.md §4). Run with `npm run media`.
  *
  * - Converts the project screenshots into WebP under public/projects/<slug>/
- *   (the concept sites from SCREENSHOTS_DIR; MCC from the v1 commit's public/assets, see below)
+ *   (the concept sites from SCREENSHOTS_DIR; MCC and Farsha from scripts/source/, see below)
  * - Trims the MAKEND logos into public/brand/
  * - Converts the portrait into public/brand/portrait.webp
  * - Renders the favicon set (app/icon.png, app/apple-icon.png) from the bracket geometry
  * - Writes tiny blur placeholders + true image sizes to src/content/blur.json
  *
  * Source screenshots live outside the repo (SCREENSHOTS_DIR, default /home/user/portfolio).
- * Outputs are committed; the PNG sources are not. Farsha's hero captures are the exception:
- * they were re-shot after its hero changed and live in scripts/source/farsha/.
+ * Outputs are committed; the PNG sources are not. The client projects are the exception: MCC's
+ * redesign captures live in scripts/source/mcc/ and Farsha's re-shot heroes in scripts/source/farsha/.
  *
  * ONLY=<slug>[,<slug>] processes just those projects, skips the brand/favicon steps and merges
  * the result into the existing blur.json (so nothing else is re-encoded).
  */
-import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, writeFile, access } from 'node:fs/promises';
-import os from 'node:os';
+import { mkdir, readFile, writeFile, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -30,17 +28,23 @@ const out = (...p) => path.join(root, ...p);
 const FARSHA = process.env.FARSHA_SCREENSHOTS ?? '/home/user/farsha-mountain-lounge/screenshots';
 const FARSHA_HERO = out('scripts', 'source', 'farsha');
 
-// The v1 portfolio commit that still holds the MCC screenshots (public/assets/mccWeb*.png).
-const V1_COMMIT = 'd36393107bc4b614dfcfc85b0ec060a9b75912ab';
+// MCC: captures of the redesign, kept in the repo so the pipeline can be re-run.
+const MCC = out('scripts', 'source', 'mcc');
 
 const projects = [
-  // Real client work. No phone capture exists; the 2:1 desktop captures are padded to 16:10.
+  // Real client work: the 2026 redesign live on mcc-egy.com. 2x captures from the MCC repo's
+  // screenshots/ (copied to scripts/source/mcc/). The phone capture joins the hero and the top
+  // of "Who we are" at their section boundary so it fills the 19.5:9 phone frame.
   {
     slug: 'mcc',
-    git: { desktop: 'mccWeb.png', projects: 'mccWeb2.png', services: 'mccWeb3.png' },
-    mobile: false,
-    pad: true,
-    gallery: ['projects', 'services'],
+    files: {
+      desktop: path.join(MCC, 'desktop-home-hero.jpg'),
+      mobile: path.join(MCC, 'mobile-home.jpg'),
+      services: path.join(MCC, 'desktop-home-services.jpg'),
+      solutions: path.join(MCC, 'desktop-services-hero.jpg'),
+      clients: path.join(MCC, 'desktop-home-clients.jpg'),
+    },
+    gallery: ['services', 'solutions', 'clients'],
   },
   // Real client work. Hero captures (night, plus the Arabic day phone) were re-shot after the
   // frameless logo change; the gallery uses the repo's own screenshots.
@@ -64,39 +68,6 @@ const projects = [
   { slug: 'index-portfolio', dir: '05-index-portfolio', gallery: ['work', 'case'] },
 ];
 
-/** Writes the MCC captures from the v1 commit into a temp dir that mimics a screenshots folder. */
-async function fromGit(files) {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'mk-media-'));
-  for (const [name, file] of Object.entries(files)) {
-    const buf = execFileSync('git', ['show', `${V1_COMMIT}:public/assets/${file}`], { cwd: root, maxBuffer: 64 << 20 });
-    await writeFile(path.join(dir, `${name}.png`), buf);
-  }
-  return dir;
-}
-
-/** Pads a short capture at the bottom to 16:10 with its own bottom-edge colour, so the frame's
- * object-fit: cover keeps the full width (logo and nav) instead of cropping the sides. */
-async function padTo16x10(input) {
-  const img = sharp(input);
-  const { width, height } = await img.metadata();
-  const target = Math.round((width * 10) / 16);
-  if (height >= target) return input;
-  const { data, info } = await sharp(input).extract({ left: 0, top: height - 2, width, height: 2 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const px = info.width * info.height;
-  const avg = [0, 1, 2].map(c => {
-    let sum = 0;
-    for (let i = 0; i < px; i++) sum += data[i * 3 + c];
-    return Math.round(sum / px);
-  });
-  const out = input.replace(/\.png$/, '.padded.png');
-  await sharp(input)
-    .removeAlpha()
-    .extend({ bottom: target - height, background: { r: avg[0], g: avg[1], b: avg[2] } })
-    .png()
-    .toFile(out);
-  return out;
-}
-
 const exists = p => access(p).then(() => true, () => false);
 
 async function toWebp(input, output, { width, height, quality }) {
@@ -119,7 +90,7 @@ const built = {};
 
 for (const p of projects) {
   if (only && !only.includes(p.slug)) continue;
-  const shots = p.git ? await fromGit(p.git) : p.files ? null : path.join(SRC, p.dir, 'screenshots');
+  const shots = p.files ? null : path.join(SRC, p.dir, 'screenshots');
   if (shots && !(await exists(shots))) {
     console.warn(`! missing ${shots}, skipping ${p.slug}`);
     continue;
@@ -129,10 +100,9 @@ for (const p of projects) {
   const dest = out('public', 'projects', p.slug);
   await mkdir(dest, { recursive: true });
   const entry = {};
-  // Wide sources are resized to 2400×1500; smaller (padded) captures keep their native width.
+  // Wide sources are resized to 2400×1500; smaller captures keep their native width.
   const frame = async (name, output) => {
-    let input = src(name);
-    if (p.pad) input = await padTo16x10(input);
+    const input = src(name);
     const { width } = await sharp(input).metadata();
     const size = width >= 2400 ? { width: 2400, height: 1500 } : { width, height: Math.round((width * 10) / 16) };
     const info = await toWebp(input, output, { ...size, quality: 80 });

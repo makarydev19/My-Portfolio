@@ -226,32 +226,32 @@ export const projects: Project[] = [
     challenge:
       "A contractor's portfolio keeps growing, and every project carries its own sector, location, client, status, photos and scope of works. Hard-coding that would mean calling a developer for every new project.",
     approach:
-      'I built the site with Next.js and TypeScript and mounted Sanity Studio inside the same app, so the team edits projects at /studio. A projects schema captures each project, and GROQ queries feed the project grid and the detail pages. Visitors can filter by sector and location, page through the results and open a photo gallery for each project.',
+      'I built the site with Next.js and TypeScript and mounted Sanity Studio inside the same app, so the team edits projects at /studio. A projects schema captures each project, and GROQ queries feed the project grid and the detail pages. In 2026 I redesigned it around the triangle in the MCC logo: bold Archivo headlines on a thin blueprint grid, photos that open through the triangle, and pages rendered on the server so search engines see real content. Visitors can filter by sector and location, search by project, client or city, page through the results and open a photo gallery for each project.',
     highlightsLabel: 'Build',
     highlights: [
       {
         title: 'Sanity Studio in the app',
-        body: 'The CMS runs at /studio inside the Next.js app, with a schema for sector, location, client, status and scope of works.',
+        body: 'The CMS runs at /studio inside the Next.js app, with a schema for sector, location, client, status and scope of works. Pages refresh from it every 60 seconds.',
         tag: 'Sanity CMS',
       },
       {
         title: 'Filterable portfolio',
-        body: 'Projects filter by sector and location and page through a paginated grid, with data fetched through SWR.',
+        body: 'Projects filter by sector and location, search by project, client or city, and page through a server-rendered grid. Unknown project URLs return a real 404.',
         tag: 'Filtering',
       },
       {
-        title: 'Project pages',
-        body: 'Every project gets its own route with generated metadata, its scope of works and a photo gallery.',
-        tag: 'Dynamic routes',
+        title: 'Brand-led motion',
+        body: 'A first-visit preloader draws the logo triangle, photos open through the same shape, and the projects gallery pins and scrolls sideways on desktop.',
+        tag: 'GSAP',
       },
       {
         title: 'Light and dark themes',
-        body: 'A toggle switches the whole site between light and dark and remembers the choice.',
+        body: 'A toggle switches the whole site between light and dark and remembers the choice, carried over from the first version.',
         tag: 'Theming',
       },
     ],
-    stack: ['Next.js 14', 'React 18', 'TypeScript', 'Tailwind CSS 3', 'Sanity', 'Framer Motion', 'AOS', 'Swiper', 'EmailJS'],
-    fonts: 'Roboto + Inter',
+    stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'GSAP', 'Framer Motion', 'Lenis', 'Sanity', 'EmailJS'],
+    fonts: 'Archivo + Inter',
     palette: {
       bg: '#FAF9F6',
       fg: '#1C1C1C',
@@ -264,18 +264,23 @@ export const projects: Project[] = [
     media: projectMedia(
       'mcc',
       'MCC',
-      'a hero photo of villas under construction with the headline "From concept to completion, we craft your dreams into existence…".',
-      null,
+      'a dimmed photo of villas under construction behind the headline "From concept to completion, we craft your dreams into existence", with 20+ years, 15+ clients, 10+ cities and 200+ employees along the bottom.',
+      'the hero headline and stats above the start of the "Who we are" section.',
       [
         {
-          file: 'projects',
-          alt: 'MCC projects section: "What we have accomplished…" above project cards for Central Capital, Chili\'s Restaurant and Coral Sea Holiday Village Resort.',
-          caption: 'Projects: cards labelled with each location',
+          file: 'services',
+          alt: 'MCC home page services list: "What we build" above numbered rows for concrete work, infrastructure, finishing, electro-mechanical and landscape works.',
+          caption: 'Services: a numbered list with an explore link',
         },
         {
-          file: 'services',
-          alt: 'MCC services section: "Our Services…" with an Explore All Services button beside cards for concrete work and infrastructure works.',
-          caption: 'Services: photo cards with an explore link',
+          file: 'solutions',
+          alt: 'MCC services page hero in dark mode: "Comprehensive construction solutions" above a photo of a finished villa.',
+          caption: 'Services page: dark theme',
+        },
+        {
+          file: 'clients',
+          alt: 'MCC clients section: "Trusted by world class companies" above a grid of client logos.',
+          caption: 'Clients: logo wall',
         },
       ],
     ),

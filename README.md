@@ -78,7 +78,7 @@ Set `NEXT_PUBLIC_SITE_URL` (for example `https://makend.dev`) in production so c
 
 ### Regenerating media
 
-The concept-site screenshots come from their repositories (`<SCREENSHOTS_DIR>/0X-<slug>/screenshots/`). The PNG sources are not committed. The MCC captures are read straight from the v1 commit's `public/assets/mccWeb*.png` (pinned in the script) and padded to 16:10. There is no MCC phone capture, so MCC has no phone frame or "On mobile" section.
+The concept-site screenshots come from their repositories (`<SCREENSHOTS_DIR>/0X-<slug>/screenshots/`). The PNG sources are not committed. The MCC captures show the 2026 redesign live on mcc-egy.com; the 2x sources are committed in `scripts/source/mcc/` (from the MCC repo's `screenshots/`). The phone capture joins the hero and the top of the next section at their boundary so it fills the phone frame.
 
 Farsha's gallery images come from its repository's `screenshots/` folder (`FARSHA_SCREENSHOTS`, default `/home/user/farsha-mountain-lounge/screenshots`). Its hero captures (desktop night, phone night, and the Arabic site in Day mode as a second phone) were re-shot after the site moved to a frameless hero logo, so they are committed in `scripts/source/farsha/`. They were taken from a production build with reduced motion on, so the hero shows its poster frame instead of a random video frame: desktop at 1440×900 @2x, phones at 390×844 @2x, with `localStorage['farsha-mode']` set to `night` or `day`.
 
@@ -130,7 +130,7 @@ Types live in `src/content/types.ts`. TypeScript flags anything missing.
 - **Logo:** an SVG version of the MAKEND wordmark would be sharper than the trimmed PNG.
 - **Production URL:** set `NEXT_PUBLIC_SITE_URL`.
 - **Lighthouse:** record the measured scores on the deployed URL here.
-- **MCC:** confirm the year (it is `null`, so it is hidden) and that you are happy to show the source link for a client project. A phone screenshot (`mobile.png`) would add the phone frame and the "On mobile" section.
+- **MCC:** confirm the year (it is `null`, so it is hidden) and that you are happy to show the source link for a client project.
 - **Farsha Mountain Lounge:** the year is `null` (hidden). Confirm it if you want it shown.
 - **INDEX:** its screenshots show the template's placeholder identity ("Your Name", "Lisbon", "Available Q1 2027"). The case study says it is a placeholder, but you may prefer screenshots with your own name.
 
